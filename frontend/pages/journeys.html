@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="My Journeys — Postcards & Pages. Browse your personal collection of travel albums, filter favourites, and revisit stories."
+  >
+  <title>My Journeys — Postcards &amp; Pages</title>
+
+  <!-- Global Design System & Dashboard Shell -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <!-- Journey Albums Page -->
+  <link rel="stylesheet" href="../css/journeys.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/journeys.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Skip to journey albums</a>
+
+  <!-- ========================================================================
+       Top Journal Header
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="index.html">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <div class="dashboard-header-meta">
+        <span class="dashboard-date-pill">Personal Journal · Albums</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">Back to Home</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle dashboard-nav-toggle"
+        data-nav-toggle
+        aria-controls="journeys-nav"
+        aria-expanded="false"
+        aria-label="Toggle dashboard navigation"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Workspace Shell (Sidebar Navigation + Main Albums Area)
+       ======================================================================== -->
+  <div class="container dashboard-shell">
+    <!-- Consistent Dashboard Sidebar -->
+    <nav
+      class="journal-sidebar paper-grain"
+      id="journeys-nav"
+      data-nav-panel
+      aria-label="Dashboard navigation"
+    >
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Journal Pages</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="dashboard.html">Dashboard</a>
+          </li>
+          <li>
+            <a class="sidebar-link is-active" href="journeys.html" aria-current="page">My Journeys</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="map.html">Travel Map</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="timeline.html">Timeline</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="favourites.html">Favourites</a>
+          </li>
+        </ul>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Account</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="profile.html">Profile / Settings</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="index.html">Back to Home</a>
+          </li>
+        </ul>
+      </div>
+
+      <p class="sidebar-note">
+        “Every album is a small shelf of sunlit days.”
+      </p>
+    </nav>
+
+    <!-- Main Journey Albums Content -->
+    <main id="main-content" class="dashboard-main">
+      <!-- 1. Page Introduction -->
+      <section class="journeys-intro reveal reveal--up" aria-labelledby="journeys-heading">
+        <div class="journeys-intro-copy">
+          <span class="section-eyebrow">Travel Albums</span>
+          <h1 class="section-title" id="journeys-heading">Every Journey Tells a Story</h1>
+          <p class="section-subtitle">
+            A collection of places explored, moments captured and memories worth keeping.
+          </p>
+        </div>
+        <div>
+          <a href="create-journey.html" class="btn btn-primary btn-lg">
+            + Create New Journey
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. Search, Filter & Sort Toolbar -->
+      <section
+        id="journeys-toolbar"
+        class="journeys-toolbar paper-surface paper-grain reveal reveal--up"
+        aria-label="Search and filter journeys"
+      >
+        <div class="journeys-controls-row">
+          <div class="journeys-search-wrap">
+            <label class="sr-only" for="journey-search">Search by journey or destination</label>
+            <input
+              type="search"
+              id="journey-search"
+              class="form-control journeys-search-input"
+              placeholder="Search by journey or destination..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="filter-tabs" role="group" aria-label="Filter journeys">
+            <button
+              type="button"
+              class="filter-tab is-active"
+              data-filter="all"
+              aria-pressed="true"
+            >
+              All Journeys
+            </button>
+            <button
+              type="button"
+              class="filter-tab"
+              data-filter="recent"
+              aria-pressed="false"
+            >
+              Recent
+            </button>
+            <button
+              type="button"
+              class="filter-tab"
+              data-filter="favourites"
+              aria-pressed="false"
+            >
+              Favourites
+            </button>
+          </div>
+
+          <div>
+            <label class="sr-only" for="journey-sort">Sort journeys</label>
+            <select id="journey-sort" class="form-control form-select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="alphabetical">Alphabetical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="journeys-toolbar-meta">
+          <span id="results-count" aria-live="polite">Showing 6 of 6 journeys</span>
+          <span class="journeys-count-note">Click the heart on any cover to mark a favourite</span>
+        </div>
+      </section>
+
+      <!-- 3. Journey Albums Grid -->
+      <section aria-label="Journey albums collection">
+        <div id="journeys-grid" class="journeys-grid"></div>
+
+        <!-- Empty Search / Filter Results State -->
+        <div id="empty-search-state" class="empty-state is-hidden" aria-live="polite">
+          <div class="empty-state-mark" aria-hidden="true"></div>
+          <h2 class="empty-state-title">No matching journeys found.</h2>
+          <p class="empty-state-text">
+            Try adjusting your search keywords or switching back to all journeys to view your full collection.
+          </p>
+          <div class="empty-state-actions">
+            <button type="button" id="reset-filters-btn" class="btn btn-secondary">
+              Clear Search &amp; Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Reusable Empty State (when user has 0 journeys) -->
+        <div id="empty-journeys-state" class="empty-state is-hidden">
+          <div class="empty-state-mark" aria-hidden="true"></div>
+          <h2 class="empty-state-title">Your first journey is waiting.</h2>
+          <p class="empty-state-text">
+            Start collecting the places, photographs and stories that make your adventures unforgettable.
+          </p>
+          <div class="empty-state-actions">
+            <a href="create-journey.html" class="btn btn-primary">
+              Create Your First Journey
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            Your personal travel journal for collecting journeys, photographs, and quiet reflections.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="dashboard.html">Dashboard</a></li>
+            <li><a class="footer-link" href="journeys.html">My Journeys</a></li>
+            <li><a class="footer-link" href="map.html">Travel Map</a></li>
+            <li><a class="footer-link" href="timeline.html">Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Keepsakes</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="favourites.html">Favourites</a></li>
+            <li><a class="footer-link" href="profile.html">Profile / Settings</a></li>
+            <li><a class="footer-link" href="index.html">Back to Home</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Journey Albums · Sample collection</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

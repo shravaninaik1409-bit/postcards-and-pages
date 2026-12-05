@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Individual Memory Detail — Postcards & Pages. Revisit a travel photograph, personal story, location, date, and mood."
+  >
+  <title>Memory Detail — Postcards &amp; Pages</title>
+
+  <!-- Global Design System & Workspace Shell -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <!-- Individual Memory Detail -->
+  <link rel="stylesheet" href="../css/memory.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/memory.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Skip to memory details</a>
+
+  <!-- ========================================================================
+       Top Journal Header
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="index.html">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <div class="dashboard-header-meta">
+        <span class="dashboard-date-pill">Diary Entry · Keepsake</span>
+        <a href="album.html?id=manali" class="btn btn-ghost btn-sm" data-album-link>Back to Album</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle dashboard-nav-toggle"
+        data-nav-toggle
+        aria-controls="memory-nav"
+        aria-expanded="false"
+        aria-label="Toggle dashboard navigation"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Workspace Shell
+       ======================================================================== -->
+  <div class="container dashboard-shell">
+    <!-- Consistent Dashboard Sidebar -->
+    <nav
+      class="journal-sidebar paper-grain"
+      id="memory-nav"
+      data-nav-panel
+      aria-label="Dashboard navigation"
+    >
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Journal Pages</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="dashboard.html">Dashboard</a>
+          </li>
+          <li>
+            <a class="sidebar-link is-active" href="journeys.html" aria-current="page">My Journeys</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="map.html">Travel Map</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="timeline.html">Timeline</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="favourites.html">Favourites</a>
+          </li>
+        </ul>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Account</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="profile.html">Profile / Settings</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="index.html">Back to Home</a>
+          </li>
+        </ul>
+      </div>
+
+      <p class="sidebar-note">
+        “Some moments deserve an entire page of their own.”
+      </p>
+    </nav>
+
+    <!-- Main Memory Content -->
+    <main id="main-content" class="dashboard-main">
+      <!-- Breadcrumb & Back to Album -->
+      <div class="memory-top-bar">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="dashboard.html">Dashboard</a>
+          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+          <a href="journeys.html">My Journeys</a>
+          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+          <a href="album.html?id=manali" data-album-link>Journey Album</a>
+          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+          <span id="breadcrumb-memory-title" class="breadcrumb-current" aria-current="page"></span>
+        </nav>
+
+        <a href="album.html?id=manali" class="back-link" data-album-link>&larr; Back to Album</a>
+      </div>
+
+      <!-- Memory Detail View -->
+      <div id="memory-detail-view" class="stack" style="gap: var(--space-8);">
+        <div id="memory-demo-banner" class="alert alert--info is-hidden" role="status" aria-live="polite"></div>
+
+        <!-- 1. Main Presentation Spread -->
+        <section class="memory-hero-spread paper-surface paper-grain reveal reveal--up" aria-labelledby="memory-title">
+          <figure class="photo-frame photo-frame--postcard memory-featured-frame">
+            <div class="photo-frame-media">
+              <img id="memory-photo" src="../assets/images/journey-coorg.jpg" alt="Featured memory photograph">
+            </div>
+            <figcaption id="memory-frame-caption" class="photo-frame-caption"></figcaption>
+          </figure>
+
+          <div class="memory-header-details">
+            <div class="memory-meta-badges">
+              <span id="memory-mood" class="badge badge--mood"></span>
+              <span id="memory-date" class="badge"></span>
+            </div>
+
+            <h1 id="memory-title" class="memory-title"></h1>
+
+            <div class="memory-location-row">
+              <span id="memory-location" class="tag tag--sage"></span>
+            </div>
+
+            <blockquote id="memory-caption" class="memory-caption-quote"></blockquote>
+
+            <div class="memory-actions-bar">
+              <button
+                type="button"
+                id="memory-fav-btn"
+                class="btn btn-secondary btn-sm btn-fav-toggle"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span id="memory-fav-btn-label">Add to Favourites</span>
+              </button>
+
+              <a id="edit-memory-link" href="add-memory.html?mode=edit" class="btn btn-secondary btn-sm">
+                Edit Memory
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm btn-delete-outline"
+                data-modal-open="delete-memory-modal"
+              >
+                Delete Memory
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Story & Keepsake Details -->
+        <section class="memory-journal-grid" aria-label="Memory story and details">
+          <article class="paper-surface paper-grain memory-story-card reveal reveal--up">
+            <span class="section-eyebrow">Journal Entry</span>
+            <h2 class="section-title" style="margin-top: var(--space-1);">The Story Behind This Moment</h2>
+            <p id="memory-story" class="memory-story-body"></p>
+          </article>
+
+          <aside class="paper-surface paper-grain memory-keepsake-card reveal reveal--up">
+            <span class="section-eyebrow">Keepsake Notes</span>
+            <h2 class="card-title" style="margin-top: var(--space-1);">Details</h2>
+
+            <div class="memory-keepsake-list">
+              <div class="keepsake-item">
+                <span class="keepsake-label">Journey Album</span>
+                <a id="memory-journey-link" href="album.html?id=manali" class="keepsake-value"></a>
+              </div>
+
+              <div class="keepsake-item">
+                <span class="keepsake-label">Favourite Status</span>
+                <span id="memory-fav-status" class="keepsake-value"></span>
+              </div>
+
+              <div class="keepsake-item">
+                <span class="keepsake-label">Tags</span>
+                <div id="memory-tags-list" class="tags-list"></div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- 3. Previous & Next Memory Navigation -->
+        <nav class="memory-pager" aria-label="Memory sequence navigation">
+          <a id="prev-memory-link" class="pager-card" href="memory.html">
+            <span class="pager-direction">&larr; Previous Memory</span>
+            <span class="pager-title"></span>
+          </a>
+
+          <a id="next-memory-link" class="pager-card pager-card--next" href="memory.html">
+            <span class="pager-direction">Next Memory &rarr;</span>
+            <span class="pager-title"></span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Unknown Identifier Not-Found State -->
+      <section id="memory-not-found" class="empty-state is-hidden" aria-live="polite">
+        <div class="empty-state-mark" aria-hidden="true"></div>
+        <h1 class="empty-state-title">We couldn’t find that memory.</h1>
+        <p class="empty-state-text">
+          This sample memory identifier does not exist in the current demonstration album. Return to
+          the journey album to browse available memories.
+        </p>
+        <div class="empty-state-actions">
+          <a href="album.html?id=manali" class="btn btn-primary" data-album-link>Back to Journey Album</a>
+          <a href="memory.html" class="btn btn-secondary">View Default Memory</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            Your personal travel journal for collecting journeys, photographs, and quiet reflections.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="dashboard.html">Dashboard</a></li>
+            <li><a class="footer-link" href="journeys.html">My Journeys</a></li>
+            <li><a class="footer-link" href="map.html">Travel Map</a></li>
+            <li><a class="footer-link" href="timeline.html">Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Keepsakes</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="favourites.html">Favourites</a></li>
+            <li><a class="footer-link" href="profile.html">Profile / Settings</a></li>
+            <li><a class="footer-link" href="index.html">Back to Home</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Memory Detail · Sample diary page</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Delete Memory Confirmation Modal (Frontend Demo Only)
+       ======================================================================== -->
+  <div
+    class="modal-backdrop"
+    id="delete-memory-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-memory-title"
+    aria-hidden="true"
+  >
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="delete-memory-title">Delete This Memory?</h2>
+        <button
+          type="button"
+          class="modal-close"
+          data-modal-close
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body stack">
+        <p>
+          This is a <strong>frontend demonstration</strong>. Confirming here will not permanently
+          delete any memory or photograph.
+        </p>
+        <p class="text-muted">
+          Permanent removal will be connected once backend API and database integration are implemented.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button type="button" id="confirm-demo-delete-memory" class="btn btn-danger">
+          Confirm Demo Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

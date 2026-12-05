@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Postcards & Pages — Every place has a story to tell. A personal digital travel journal for preserving photographs, albums, stories, and memories."
+  >
+  <title>Postcards &amp; Pages — Every place has a story to tell.</title>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <!-- Landing Page Layout -->
+  <link rel="stylesheet" href="../css/landing.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/landing.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- ========================================================================
+       Main Navigation
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="#home">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-controls="main-nav-panel"
+        aria-expanded="false"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+      <div class="navbar-panel" id="main-nav-panel" data-nav-panel>
+        <nav aria-label="Primary navigation">
+          <ul class="navbar-nav">
+            <li><a class="nav-link is-active" href="#home" aria-current="page">Home</a></li>
+            <li><a class="nav-link" href="#journeys">Explore Journeys</a></li>
+            <li><a class="nav-link" href="#philosophy">About</a></li>
+          </ul>
+        </nav>
+
+        <div class="navbar-actions">
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-modal-open="start-journal-modal"
+          >
+            Get Started
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         Hero Section
+         ====================================================================== -->
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content reveal reveal--up">
+          <span class="section-eyebrow">A Personal Travel Journal</span>
+          <h1 class="hero-title">Every place has a story to tell.</h1>
+          <p class="hero-lead">
+            A little corner of the internet to collect your journeys, preserve your favourite moments,
+            and remember how every place made you feel.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#journeys" class="btn btn-primary btn-lg">Explore My Journal</a>
+            <a href="#philosophy" class="hero-secondary-link">Discover the Story</a>
+          </div>
+
+          <p class="hero-footnote">Kept slowly — one sunlit afternoon at a time.</p>
+        </div>
+
+        <div class="hero-collage perspective-stage reveal reveal--up">
+          <div class="hero-postmark" aria-hidden="true">
+            Vol. 01<br>Field Notes
+          </div>
+
+          <figure class="photo-frame photo-frame--postcard photo-frame--perspective hero-photo-main" data-tilt>
+            <div class="photo-frame-media">
+              <img
+                src="../assets/images/hero-coast.jpg"
+                alt="Sunlit limestone terrace framed by olive branches overlooking terracotta rooftops and a calm sea"
+                loading="eager"
+              >
+            </div>
+            <figcaption class="photo-frame-caption">Morning coffee above the quiet coast</figcaption>
+            <div class="photo-frame-meta">
+              <span>Amalfi Coast, Italy</span>
+              <span>June 2025</span>
+            </div>
+          </figure>
+
+          <figure
+            class="photo-frame photo-frame--polaroid photo-frame--tilted-right hero-photo-secondary parallax-item"
+            data-parallax="-0.06"
+          >
+            <div class="photo-frame-media">
+              <img
+                src="../assets/images/hero-train.jpg"
+                alt="View from an open vintage wooden train window looking across sunlit green hills and wildflowers"
+                loading="eager"
+              >
+            </div>
+            <figcaption class="photo-frame-caption">Window seat, 7:15 AM</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Featured Journeys Section
+         ====================================================================== -->
+    <section id="journeys" class="section">
+      <div class="container">
+        <header class="section-header section-header--split reveal reveal--up">
+          <div>
+            <span class="section-eyebrow">Curated Albums</span>
+            <h2 class="section-title">Journeys Worth Remembering</h2>
+            <p class="section-subtitle">
+              Every journey leaves behind a collection of little moments.
+            </p>
+            <hr class="section-rule">
+          </div>
+          <span class="section-note">Sample journal chapters</span>
+        </header>
+
+        <div class="grid grid-3">
+          <!-- Journey 1 -->
+          <article class="album-cover reveal reveal--up">
+            <div class="album-cover-media">
+              <img
+                src="../assets/images/journey-mountains.jpg"
+                alt="Misty alpine valley with pine forest and a rustic wooden cabin at dawn"
+                loading="lazy"
+              >
+              <span class="badge badge--mood album-cover-badge">Peaceful</span>
+            </div>
+            <div class="album-cover-body">
+              <h3 class="album-cover-title">A Weekend in the Mountains</h3>
+              <p class="journey-excerpt">
+                Crisp pine air, wool blankets by the hearth, and watching low clouds drift across the ridge before sunrise.
+              </p>
+              <p class="album-cover-note">“Three quiet mornings above the fog”</p>
+              <div class="journey-meta-row">
+                <span class="tag tag--sage">Dolomites, Italy</span>
+                <span class="album-cover-meta">Oct 12 – 14</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Journey 2 -->
+          <article class="album-cover reveal reveal--up">
+            <div class="album-cover-media">
+              <img
+                src="../assets/images/journey-streets.jpg"
+                alt="Quiet historic European cobblestone lane with warm ochre walls and faded sage shutters"
+                loading="lazy"
+              >
+              <span class="badge badge--mood album-cover-badge">Curious</span>
+            </div>
+            <div class="album-cover-body">
+              <h3 class="album-cover-title">Wandering Through Old Streets</h3>
+              <p class="journey-excerpt">
+                Faded shutters, warm stone steps, and unhurried afternoons spent meandering between tiled corners and bakeries.
+              </p>
+              <p class="album-cover-note">“No map, just following the sun”</p>
+              <div class="journey-meta-row">
+                <span class="tag tag--terracotta">Alfama, Lisbon</span>
+                <span class="album-cover-meta">May 4 – 9</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Journey 3 -->
+          <article class="album-cover reveal reveal--up">
+            <div class="album-cover-media">
+              <img
+                src="../assets/images/journey-sea.jpg"
+                alt="Serene seaside cove at sunset with amber light reflecting on calm waves and a wooden dock"
+                loading="lazy"
+              >
+              <span class="badge badge--mood album-cover-badge">Nostalgic</span>
+            </div>
+            <div class="album-cover-body">
+              <h3 class="album-cover-title">Sunsets by the Sea</h3>
+              <p class="journey-excerpt">
+                Salt on warm skin, wooden boats resting in sheltered coves, and skies turning amber long after dinner.
+              </p>
+              <p class="album-cover-note">“Salt air &amp; golden hours”</p>
+              <div class="journey-meta-row">
+                <span class="tag tag--sand">Menorca, Spain</span>
+                <span class="album-cover-meta">Aug 19 – 24</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Our Philosophy Section
+         ====================================================================== -->
+    <section id="philosophy" class="section section--warm">
+      <div class="container philosophy-grid">
+        <figure class="photo-frame photo-frame--polaroid photo-frame--tilted-left philosophy-media reveal reveal--up">
+          <div class="photo-frame-media">
+            <img
+              src="../assets/images/philosophy-journal.jpg"
+              alt="Open linen-bound travel journal with blank cream pages, brass fountain pen, pressed leaf, and film prints on an oak desk"
+              loading="lazy"
+            >
+          </div>
+          <figcaption class="photo-frame-caption">Pages filled slowly, long after unpacking</figcaption>
+        </figure>
+
+        <div class="philosophy-copy reveal reveal--up">
+          <header class="section-header">
+            <span class="section-eyebrow">Our Philosophy</span>
+            <h2 class="section-title">More Than Just Photographs</h2>
+            <hr class="section-rule">
+          </header>
+
+          <p>
+            A camera captures what stood in front of you, yet the real memory lives in the small details around the edges:
+            the scent of rain on warm cobblestones, a snippet of conversation at a corner café, or the quiet relief of watching
+            the evening tide roll in.
+          </p>
+          <p>
+            Postcards &amp; Pages gives your photographs room to breathe alongside the stories, moods, and dates that made
+            those places unforgettable—without algorithms, noise, or rush.
+          </p>
+
+          <div class="philosophy-pillars">
+            <div>
+              <h3 class="philosophy-pillar-title">Personal Stories</h3>
+              <p class="philosophy-pillar-text">Pair every snapshot with the thoughts and tiny moments worth keeping.</p>
+            </div>
+            <div>
+              <h3 class="philosophy-pillar-title">Captured Moods</h3>
+              <p class="philosophy-pillar-text">Remember not just where you stood, but how the afternoon felt.</p>
+            </div>
+            <div>
+              <h3 class="philosophy-pillar-title">Living Albums</h3>
+              <p class="philosophy-pillar-text">Organize scattered trips into thoughtful chapters you can revisit anytime.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Travel Memories Preview
+         ====================================================================== -->
+    <section id="memories" class="section">
+      <div class="container">
+        <header class="section-header section-header--center reveal reveal--up">
+          <span class="section-eyebrow">Scrapbook Pages</span>
+          <h2 class="section-title">Little Moments, Lasting Memories</h2>
+          <p class="section-subtitle">
+            Quiet snapshots tucked between train tickets, handwritten notes, and places you never want to forget.
+          </p>
+          <hr class="section-rule">
+        </header>
+
+        <div class="memories-mosaic">
+          <!-- Memory 1 (Wide) -->
+          <figure class="photo-frame photo-frame--postcard memory-item--wide reveal reveal--up">
+            <div class="photo-frame-media media-overlay-box">
+              <img
+                src="../assets/images/memory-cafe.jpg"
+                alt="Sunlit European sidewalk cafe table with ceramic espresso cup, pastry, and pocket notebook"
+                loading="lazy"
+              >
+              <div class="media-overlay media-overlay--hover">
+                <span class="media-overlay-title">Quiet Morning Espresso</span>
+                <span class="media-overlay-meta">Rue des Rosiers, Paris</span>
+              </div>
+            </div>
+            <figcaption class="photo-frame-caption">First coffee before the street woke up</figcaption>
+            <div class="photo-frame-meta">
+              <span>Paris, France</span>
+              <span class="badge badge--mood">Unrushed</span>
+            </div>
+          </figure>
+
+          <!-- Memory 2 (Side) -->
+          <figure class="photo-frame photo-frame--polaroid photo-frame--tilted-right memory-item--side reveal reveal--up">
+            <div class="photo-frame-media">
+              <img
+                src="../assets/images/memory-lanterns.jpg"
+                alt="Historic riverside lane at twilight with warm glowing paper lanterns reflected in calm water"
+                loading="lazy"
+              >
+            </div>
+            <figcaption class="photo-frame-caption">Lanterns along the canal at dusk</figcaption>
+            <div class="photo-frame-meta">
+              <span>Kyoto, Japan</span>
+              <span>November</span>
+            </div>
+          </figure>
+
+          <!-- Memory 3 (Side) -->
+          <figure class="photo-frame photo-frame--polaroid photo-frame--tilted-left memory-item--side reveal reveal--up">
+            <div class="photo-frame-media">
+              <img
+                src="../assets/images/memory-bicycle.jpg"
+                alt="Vintage bicycle with wicker basket leaning against a warm stone wall covered in trailing ivy"
+                loading="lazy"
+              >
+            </div>
+            <figcaption class="photo-frame-caption">Afternoon ride past stone garden walls</figcaption>
+            <div class="photo-frame-meta">
+              <span>Provence, France</span>
+              <span>September</span>
+            </div>
+          </figure>
+
+          <!-- Memory 4 (Wide) -->
+          <figure class="photo-frame photo-frame--postcard memory-item--wide reveal reveal--up">
+            <div class="photo-frame-media media-overlay-box">
+              <img
+                src="../assets/images/memory-market.jpg"
+                alt="Outdoor vintage book and paper stall under warm linen awning in a quiet sunlit town square"
+                loading="lazy"
+              >
+              <div class="media-overlay media-overlay--hover">
+                <span class="media-overlay-title">Sunday Paper &amp; Book Stall</span>
+                <span class="media-overlay-meta">Piazza Santo Spirito, Florence</span>
+              </div>
+            </div>
+            <figcaption class="photo-frame-caption">Found a stack of old postcards tucked inside a paperback</figcaption>
+            <div class="photo-frame-meta">
+              <span>Florence, Italy</span>
+              <span class="badge badge--mood">Inspired</span>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Inspirational Quote Section
+         ====================================================================== -->
+    <section id="quote" class="quote-band" aria-label="Travel reflection">
+      <div class="container container--narrow reveal reveal--up">
+        <div class="quote-card paper-grain">
+          <blockquote>
+            <p>“One’s destination is never a place, but a new way of seeing things.”</p>
+            <cite>— Henry Miller · Saved in Journal Margin Notes</cite>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Final Call to Action
+         ====================================================================== -->
+    <section id="cta" class="section">
+      <div class="container">
+        <div class="cta-panel paper-grain reveal reveal--up">
+          <span class="section-eyebrow">Begin Your Collection</span>
+          <h2 class="section-title">Your next chapter starts here.</h2>
+          <p class="section-subtitle">
+            Start collecting the places, photographs and stories that make your journeys yours.
+          </p>
+          <div class="cluster">
+            <button
+              type="button"
+              class="btn btn-primary btn-lg"
+              data-modal-open="start-journal-modal"
+            >
+              Start Your Journal
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            A calm, personal space to gather travel photographs, preserve meaningful quotes, and keep the stories behind every mile.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Explore</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#home">Home</a></li>
+            <li><a class="footer-link" href="#journeys">Explore Journeys</a></li>
+            <li><a class="footer-link" href="#philosophy">Our Philosophy</a></li>
+            <li><a class="footer-link" href="#memories">Travel Memories</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Your Journal</h2>
+          <ul class="footer-links">
+            <li>
+              <button
+                type="button"
+                class="footer-link"
+                style="background:none;border:0;padding:0;text-align:left;"
+                data-modal-open="start-journal-modal"
+              >
+                Start Your Journal
+              </button>
+            </li>
+            <li><a class="footer-link" href="#quote">Margin Quotes</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Crafted with warm paper &amp; quiet memories.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Entry Point Preview Modal (Future Journal / Auth Placeholder)
+       ======================================================================== -->
+  <div
+    class="modal-backdrop"
+    id="start-journal-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="start-journal-modal-title"
+    aria-hidden="true"
+  >
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="start-journal-modal-title">Your Personal Journal Space</h2>
+        <button
+          type="button"
+          class="modal-close"
+          data-modal-close
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body stack">
+        <p>
+          Journal accounts, album creation, and photograph uploads are coming in the next phase of
+          <strong>Postcards &amp; Pages</strong>.
+        </p>
+        <p class="text-muted">
+          For now, feel free to explore the sample journeys and scrapbook memories on this page.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <a href="#journeys" class="btn btn-secondary" data-modal-close>Browse Sample Journeys</a>
+        <button type="button" class="btn btn-primary" data-modal-close>Got It</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

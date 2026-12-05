@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Travel Map — Postcards & Pages. Explore destinations visited, revisit journey pins, and jump into travel albums."
+  >
+  <title>Travel Map — Postcards &amp; Pages</title>
+
+  <!-- Global Design System & Workspace Shell -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <!-- Travel Map Page -->
+  <link rel="stylesheet" href="../css/map.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/map.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Skip to travel map</a>
+
+  <!-- ========================================================================
+       Top Journal Header
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="index.html">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <div class="dashboard-header-meta">
+        <span class="dashboard-date-pill">Travel Atlas · Pins</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">Back to Home</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle dashboard-nav-toggle"
+        data-nav-toggle
+        aria-controls="map-nav"
+        aria-expanded="false"
+        aria-label="Toggle dashboard navigation"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Workspace Shell
+       ======================================================================== -->
+  <div class="container dashboard-shell">
+    <!-- Consistent Dashboard Sidebar -->
+    <nav
+      class="journal-sidebar paper-grain"
+      id="map-nav"
+      data-nav-panel
+      aria-label="Dashboard navigation"
+    >
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Journal Pages</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="dashboard.html">Dashboard</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="journeys.html">My Journeys</a>
+          </li>
+          <li>
+            <a class="sidebar-link is-active" href="map.html" aria-current="page">Travel Map</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="timeline.html">Timeline</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="favourites.html">Favourites</a>
+          </li>
+        </ul>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Account</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="profile.html">Profile / Settings</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="index.html">Back to Home</a>
+          </li>
+        </ul>
+      </div>
+
+      <p class="sidebar-note">
+        “Every pin on the page holds a morning worth returning to.”
+      </p>
+    </nav>
+
+    <!-- Main Travel Map Content -->
+    <main id="main-content" class="dashboard-main">
+      <!-- 1. Heading & Compact Travel Statistics -->
+      <header class="map-header reveal reveal--up">
+        <div class="map-header-copy">
+          <span class="section-eyebrow">Travel Atlas</span>
+          <h1 class="section-title">Places I’ve Been</h1>
+          <p class="section-subtitle">
+            Every pin marks a story worth remembering.
+          </p>
+        </div>
+
+        <div class="map-stats-strip" aria-label="Travel statistics summary">
+          <div class="map-stat-pill">
+            <strong id="stat-places" class="map-stat-value">0</strong>
+            <span class="map-stat-label">Places Visited</span>
+          </div>
+          <div class="map-stat-pill">
+            <strong id="stat-journeys" class="map-stat-value">0</strong>
+            <span class="map-stat-label">Journeys</span>
+          </div>
+          <div class="map-stat-pill">
+            <strong id="stat-states" class="map-stat-value">0</strong>
+            <span class="map-stat-label">States Explored</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. Search & Journey Filter Toolbar -->
+      <section class="map-toolbar paper-surface paper-grain reveal reveal--up" aria-label="Filter map destinations">
+        <div class="map-controls-row">
+          <div class="map-search-wrap">
+            <label class="sr-only" for="map-search">Search destination names and states</label>
+            <input
+              type="search"
+              id="map-search"
+              class="form-control map-search-input"
+              placeholder="Search destinations or states..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div>
+            <label class="sr-only" for="map-journey-filter">Filter by journey</label>
+            <select id="map-journey-filter" class="form-control form-select">
+              <option value="all">All Journeys</option>
+            </select>
+          </div>
+
+          <button type="button" id="map-reset-btn" class="btn btn-secondary btn-sm">
+            Reset Filters
+          </button>
+        </div>
+
+        <div class="map-toolbar-meta">
+          <span id="map-results-count" aria-live="polite"></span>
+          <span>Select any pin or destination card below to inspect its story</span>
+        </div>
+      </section>
+
+      <!-- 3. Illustrative Atlas & Destination Detail Panel -->
+      <section id="map-workspace" class="map-workspace reveal reveal--up" aria-label="Interactive illustrative travel map">
+        <!-- Map Canvas -->
+        <div class="atlas-card paper-surface paper-grain">
+          <div class="atlas-canvas">
+            <span class="atlas-demo-badge">
+              Illustrative Travel Atlas · Frontend Demonstration (non-geographic pin arrangement)
+            </span>
+
+            <!-- Vintage Atlas Topographic & Compass SVG Backdrop -->
+            <svg
+              class="atlas-svg"
+              viewBox="0 0 1000 600"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <!-- Faint latitude / longitude grid -->
+              <g stroke="#34483F" stroke-opacity="0.08" stroke-width="1">
+                <line x1="0" y1="150" x2="1000" y2="150" />
+                <line x1="0" y1="300" x2="1000" y2="300" />
+                <line x1="0" y1="450" x2="1000" y2="450" />
+                <line x1="250" y1="0" x2="250" y2="600" />
+                <line x1="500" y1="0" x2="500" y2="600" />
+                <line x1="750" y1="0" x2="750" y2="600" />
+              </g>
+
+              <!-- Organic vintage terrain contour rings -->
+              <g fill="none" stroke="#87988A" stroke-opacity="0.28" stroke-width="1.5">
+                <path d="M 110,160 C 210,80 390,90 480,190 C 570,280 760,210 880,140" />
+                <path d="M 90,290 C 220,240 330,340 490,320 C 650,300 770,410 920,350" />
+                <path d="M 140,460 C 280,410 420,510 580,470 C 710,435 830,520 930,495" />
+                <ellipse cx="560" cy="145" rx="150" ry="62" stroke-opacity="0.18" />
+                <ellipse cx="430" cy="435" rx="210" ry="88" stroke-opacity="0.16" />
+              </g>
+
+              <!-- Dynamic dashed route connecting visible destination markers -->
+              <path
+                id="atlas-route-path"
+                d=""
+                fill="none"
+                stroke="#B87960"
+                stroke-width="2.5"
+                stroke-dasharray="7 7"
+                stroke-linecap="round"
+                stroke-opacity="0.72"
+              />
+
+              <!-- Subtle vintage compass rose (top right) -->
+              <g transform="translate(915, 78)" stroke="#34483F" stroke-opacity="0.34" fill="none">
+                <circle cx="0" cy="0" r="28" stroke-width="1" />
+                <circle cx="0" cy="0" r="22" stroke-width="0.75" stroke-dasharray="3 3" />
+                <path d="M 0,-32 L 5,-5 L 32,0 L 5,5 L 0,32 L -5,5 L -32,0 L -5,-5 Z" fill="#D8C9B4" fill-opacity="0.4" stroke-width="1" />
+                <text x="0" y="-36" text-anchor="middle" fill="#34483F" fill-opacity="0.55" stroke="none" font-size="11" font-family="serif">N</text>
+              </g>
+            </svg>
+
+            <!-- Clickable Marker Pins -->
+            <div id="atlas-markers-layer" class="atlas-markers-layer"></div>
+          </div>
+
+          <div class="atlas-legend">
+            <div class="atlas-legend-items">
+              <span class="legend-item">
+                <span class="legend-dot legend-dot--selected" aria-hidden="true"></span>
+                Selected Destination
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot legend-dot--visited" aria-hidden="true"></span>
+                Visited Place
+              </span>
+              <span class="legend-item">
+                <span class="legend-line" aria-hidden="true"></span>
+                Journey Trail
+              </span>
+            </div>
+            <span>Non-geographic sample layout</span>
+          </div>
+        </div>
+
+        <!-- Selected Destination Detail Panel -->
+        <aside class="destination-detail-card paper-surface paper-grain" aria-live="polite" aria-label="Selected destination details">
+          <div class="detail-photo-wrap">
+            <img id="detail-photo" src="../assets/images/journey-mountains.jpg" alt="Selected destination photograph">
+          </div>
+
+          <div class="detail-meta-row">
+            <span id="detail-country" class="tag tag--sage"></span>
+            <span id="detail-date" class="badge"></span>
+          </div>
+
+          <h2 id="detail-title" class="detail-title"></h2>
+          <p id="detail-state" class="detail-state"></p>
+          <p id="detail-description" class="detail-description"></p>
+
+          <div class="detail-footer">
+            <div class="detail-journey-name">
+              <span>Journey Album</span>
+              <strong id="detail-journey-name"></strong>
+            </div>
+            <a id="detail-view-journey" href="album.html" class="btn btn-primary btn-sm">
+              View Journey
+            </a>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Empty Filter / Search State -->
+      <section id="map-empty-state" class="empty-state is-hidden" aria-live="polite">
+        <div class="empty-state-mark" aria-hidden="true"></div>
+        <h2 class="empty-state-title">No matching destinations on the map.</h2>
+        <p class="empty-state-text">
+          Try clearing your search keyword or switching the journey filter back to All Journeys.
+        </p>
+        <div class="empty-state-actions">
+          <button type="button" id="map-empty-reset" class="btn btn-secondary">
+            Reset Filters
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Destination Collection -->
+      <section aria-labelledby="destinations-list-heading">
+        <header class="section-header section-header--split reveal reveal--up" style="margin-bottom: var(--space-5);">
+          <div>
+            <span class="section-eyebrow">Destination Index</span>
+            <h2 class="section-title" id="destinations-list-heading">Pinned Destinations</h2>
+          </div>
+          <span class="section-note">Click any card to focus its pin</span>
+        </header>
+
+        <div id="destinations-grid" class="destinations-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            Your personal travel journal for collecting journeys, photographs, and quiet reflections.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="dashboard.html">Dashboard</a></li>
+            <li><a class="footer-link" href="journeys.html">My Journeys</a></li>
+            <li><a class="footer-link" href="map.html">Travel Map</a></li>
+            <li><a class="footer-link" href="timeline.html">Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Keepsakes</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="favourites.html">Favourites</a></li>
+            <li><a class="footer-link" href="profile.html">Profile / Settings</a></li>
+            <li><a class="footer-link" href="index.html">Back to Home</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Travel Map · Illustrative demonstration</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

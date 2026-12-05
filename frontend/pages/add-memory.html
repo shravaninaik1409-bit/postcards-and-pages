@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Preserve This Moment — Add photographs, stories, dates, locations, and moods to your Postcards & Pages travel journal."
+  >
+  <title>Add Memory — Postcards &amp; Pages</title>
+
+  <!-- Global Design System & Workspace Shell -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <!-- Add New Memory Page -->
+  <link rel="stylesheet" href="../css/add-memory.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/add-memory.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Skip to add memory form</a>
+
+  <!-- ========================================================================
+       Top Journal Header
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="index.html">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <div class="dashboard-header-meta">
+        <span class="dashboard-date-pill">New Scrapbook Entry</span>
+        <a href="album.html?id=manali" class="btn btn-ghost btn-sm" data-album-link>Back to Album</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle dashboard-nav-toggle"
+        data-nav-toggle
+        aria-controls="add-memory-nav"
+        aria-expanded="false"
+        aria-label="Toggle dashboard navigation"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Workspace Shell
+       ======================================================================== -->
+  <div class="container dashboard-shell">
+    <!-- Consistent Dashboard Sidebar -->
+    <nav
+      class="journal-sidebar paper-grain"
+      id="add-memory-nav"
+      data-nav-panel
+      aria-label="Dashboard navigation"
+    >
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Journal Pages</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="dashboard.html">Dashboard</a>
+          </li>
+          <li>
+            <a class="sidebar-link is-active" href="journeys.html" aria-current="page">My Journeys</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="map.html">Travel Map</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="timeline.html">Timeline</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="favourites.html">Favourites</a>
+          </li>
+        </ul>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Account</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="profile.html">Profile / Settings</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="index.html">Back to Home</a>
+          </li>
+        </ul>
+      </div>
+
+      <p class="sidebar-note">
+        “Write down how the light looked before it fades.”
+      </p>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="dashboard-main">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="dashboard.html">Dashboard</a>
+        <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+        <a href="journeys.html">My Journeys</a>
+        <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+        <a href="album.html?id=manali" data-album-link>Journey Album</a>
+        <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+        <span class="breadcrumb-current" aria-current="page">Add Memory</span>
+      </nav>
+
+      <!-- Page Heading -->
+      <header class="memory-page-header reveal reveal--up">
+        <div class="memory-header-copy">
+          <a href="album.html?id=manali" class="back-link" data-album-link>&larr; Back to Album</a>
+          <h1 class="section-title">Preserve This Moment</h1>
+          <p class="section-subtitle">
+            Every little detail makes a memory worth keeping.
+          </p>
+          <div class="journey-context-pill">
+            <span>Adding to journey:</span>
+            <strong id="memory-journey-name">A Weekend in the Mountains – Manali, Himachal Pradesh</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- Memory Entry Form -->
+      <form id="add-memory-form" novalidate>
+        <div id="memory-form-banner" class="alert is-hidden" role="status" aria-live="polite" style="margin-bottom: var(--space-5);"></div>
+
+        <div class="memory-form-layout">
+          <!-- Main Area: Photographs & Story -->
+          <div class="memory-column">
+            <!-- Photograph Upload Section -->
+            <section class="paper-surface paper-grain memory-panel reveal reveal--up" aria-labelledby="upload-section-heading">
+              <h2 class="panel-heading" id="upload-section-heading">Photographs</h2>
+              <p class="panel-subtext">
+                Select one or more travel photographs (JPG, JPEG, PNG, or WEBP) to preview in your scrapbook.
+              </p>
+
+              <div class="upload-dropzone">
+                <input
+                  type="file"
+                  id="memory-photos-input"
+                  name="photos"
+                  class="upload-file-input"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  multiple
+                >
+
+                <!-- Empty Selection Message -->
+                <div id="upload-empty-state" class="upload-empty-state">
+                  <div class="upload-empty-frame" aria-hidden="true"></div>
+                  <p class="form-hint">
+                    No photographs have been selected yet. Choose one or more travel photos to preview them here.
+                  </p>
+                  <button type="button" id="choose-photos-btn" class="btn btn-primary btn-sm">
+                    Choose Photographs
+                  </button>
+                </div>
+
+                <!-- Selected Toolbar & Previews -->
+                <div id="upload-toolbar" class="upload-toolbar is-hidden">
+                  <span id="upload-count" class="upload-count">0 photographs selected</span>
+                  <button type="button" id="add-more-photos-btn" class="btn btn-secondary btn-sm">
+                    + Add More Photographs
+                  </button>
+                </div>
+
+                <div id="photo-previews-grid" class="photo-previews-grid is-hidden" aria-live="polite"></div>
+              </div>
+
+              <span id="upload-error" class="form-error is-hidden" style="display:block;margin-top:var(--space-2);"></span>
+            </section>
+
+            <!-- Caption & Story Section -->
+            <section class="paper-surface paper-grain memory-panel stack reveal reveal--up" aria-labelledby="story-section-heading">
+              <div>
+                <h2 class="panel-heading" id="story-section-heading">Caption &amp; Story</h2>
+                <p class="panel-subtext">
+                  Capture the line you’d write under the print, along with the fuller story behind it.
+                </p>
+              </div>
+
+              <div class="form-group">
+                <div class="caption-meta-row">
+                  <label class="form-label form-label--required" for="memory-caption">Short Caption</label>
+                  <span id="caption-char-count" class="char-counter" aria-live="polite">0 / 140</span>
+                </div>
+                <input
+                  type="text"
+                  id="memory-caption"
+                  name="caption"
+                  class="form-control"
+                  maxlength="140"
+                  placeholder="A short sentence describing the moment..."
+                  required
+                  aria-describedby="memory-caption-error"
+                >
+                <span id="memory-caption-error" class="form-error is-hidden"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="memory-story">Your Story</label>
+                <textarea
+                  id="memory-story"
+                  name="story"
+                  class="form-control form-textarea story-textarea"
+                  placeholder="Write what happened, what you noticed, or how this place made you feel..."
+                ></textarea>
+              </div>
+            </section>
+          </div>
+
+          <!-- Secondary Area: Memory Details, Options & Actions -->
+          <div class="memory-column">
+            <!-- Memory Details -->
+            <section class="paper-surface paper-grain memory-panel stack reveal reveal--up" aria-labelledby="details-section-heading">
+              <div>
+                <h2 class="panel-heading" id="details-section-heading">Memory Details</h2>
+                <p class="panel-subtext">Record the title, date, place, and mood of this moment.</p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label form-label--required" for="memory-title">Memory Title</label>
+                <input
+                  type="text"
+                  id="memory-title"
+                  name="title"
+                  class="form-control"
+                  placeholder="e.g. Morning in the Mountains"
+                  required
+                  aria-describedby="memory-title-error"
+                >
+                <span id="memory-title-error" class="form-error is-hidden"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label form-label--required" for="memory-date">Date</label>
+                <input
+                  type="date"
+                  id="memory-date"
+                  name="date"
+                  class="form-control"
+                  required
+                  aria-describedby="memory-date-error"
+                >
+                <span id="memory-date-error" class="form-error is-hidden"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label form-label--required" for="memory-location">Location</label>
+                <input
+                  type="text"
+                  id="memory-location"
+                  name="location"
+                  class="form-control"
+                  placeholder="e.g. Solang Valley, Manali"
+                  required
+                  aria-describedby="memory-location-error"
+                >
+                <span id="memory-location-error" class="form-error is-hidden"></span>
+              </div>
+
+              <fieldset class="form-group" style="border:0;padding:0;margin:0;">
+                <legend class="form-label" style="margin-bottom: var(--space-2);">Mood</legend>
+                <div class="mood-options-grid">
+                  <div class="mood-option">
+                    <input type="radio" id="mood-happy" name="mood" value="Happy">
+                    <label for="mood-happy">Happy</label>
+                  </div>
+                  <div class="mood-option">
+                    <input type="radio" id="mood-peaceful" name="mood" value="Peaceful" checked>
+                    <label for="mood-peaceful">Peaceful</label>
+                  </div>
+                  <div class="mood-option">
+                    <input type="radio" id="mood-adventurous" name="mood" value="Adventurous">
+                    <label for="mood-adventurous">Adventurous</label>
+                  </div>
+                  <div class="mood-option">
+                    <input type="radio" id="mood-nostalgic" name="mood" value="Nostalgic">
+                    <label for="mood-nostalgic">Nostalgic</label>
+                  </div>
+                  <div class="mood-option">
+                    <input type="radio" id="mood-excited" name="mood" value="Excited">
+                    <label for="mood-excited">Excited</label>
+                  </div>
+                  <div class="mood-option">
+                    <input type="radio" id="mood-reflective" name="mood" value="Reflective">
+                    <label for="mood-reflective">Reflective</label>
+                  </div>
+                </div>
+              </fieldset>
+            </section>
+
+            <!-- Additional Options -->
+            <section class="paper-surface paper-grain memory-panel panel--secondary stack reveal reveal--up" aria-labelledby="options-section-heading">
+              <div>
+                <h2 class="panel-heading" id="options-section-heading">Additional Options</h2>
+                <p class="panel-subtext">Optional keepsake settings for organizing your journal.</p>
+              </div>
+
+              <div class="favourite-toggle-row">
+                <div class="favourite-toggle-copy">
+                  <label class="favourite-toggle-title" for="memory-favourite">Add to Favourites</label>
+                  <span class="form-hint">Highlight this memory among your favourite keepsakes</span>
+                </div>
+                <label class="favourite-switch">
+                  <input type="checkbox" id="memory-favourite" name="isFavourite">
+                  <span class="favourite-switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">Toggle Add to Favourites</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="memory-tags">Tags <span class="text-muted">(Optional)</span></label>
+                <input
+                  type="text"
+                  id="memory-tags"
+                  name="tags"
+                  class="form-control"
+                  placeholder="e.g. mountains, food, friends, nature, adventure"
+                >
+                <div class="tag-suggestions" aria-label="Suggested keywords">
+                  <button type="button" class="tag-chip-btn" data-tag-suggestion="mountains">+ mountains</button>
+                  <button type="button" class="tag-chip-btn" data-tag-suggestion="food">+ food</button>
+                  <button type="button" class="tag-chip-btn" data-tag-suggestion="friends">+ friends</button>
+                  <button type="button" class="tag-chip-btn" data-tag-suggestion="nature">+ nature</button>
+                  <button type="button" class="tag-chip-btn" data-tag-suggestion="adventure">+ adventure</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Form Actions -->
+            <div class="memory-form-actions">
+              <button type="submit" id="save-memory-btn" class="btn btn-primary btn-lg">
+                Save Memory
+              </button>
+              <a href="album.html?id=manali" class="btn btn-secondary btn-lg" data-album-link>
+                Cancel
+              </a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            Your personal travel journal for collecting journeys, photographs, and quiet reflections.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="dashboard.html">Dashboard</a></li>
+            <li><a class="footer-link" href="journeys.html">My Journeys</a></li>
+            <li><a class="footer-link" href="map.html">Travel Map</a></li>
+            <li><a class="footer-link" href="timeline.html">Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Keepsakes</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="favourites.html">Favourites</a></li>
+            <li><a class="footer-link" href="profile.html">Profile / Settings</a></li>
+            <li><a class="footer-link" href="index.html">Back to Home</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Add New Memory · Frontend preview</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Demonstration Save Memory Modal
+       ======================================================================== -->
+  <div
+    class="modal-backdrop"
+    id="save-memory-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="save-memory-modal-title"
+    aria-hidden="true"
+  >
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="save-memory-modal-title">Memory Preview Ready</h2>
+        <button
+          type="button"
+          class="modal-close"
+          data-modal-close
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body stack">
+        <p id="save-memory-summary"></p>
+        <p class="text-muted">
+          This memory is a <strong>frontend demonstration only</strong> and has not been permanently
+          saved. Uploading photographs and storing entries will be enabled once backend API and
+          database integration are implemented.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Keep Editing</button>
+        <a href="album.html?id=manali" class="btn btn-primary" data-album-link>Return to Album</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

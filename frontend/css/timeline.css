@@ -1,0 +1,354 @@
+/* ==========================================================================
+   Postcards & Pages — Travel Timeline Page Styles
+   Reuses variables.css, base.css, components.css, responsive.css, dashboard.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Page Heading & Compact Summary
+   -------------------------------------------------------------------------- */
+.timeline-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.timeline-header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.timeline-header-copy .section-title {
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+}
+
+.timeline-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.timeline-stat-pill {
+  display: flex;
+  flex-direction: column;
+  min-width: 118px;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 2.5px solid var(--color-sand);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.timeline-stat-value {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-forest);
+}
+
+.timeline-stat-label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Search & Filter Toolbar
+   -------------------------------------------------------------------------- */
+.timeline-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+}
+
+.timeline-controls-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(175px, 0.65fr) minmax(135px, 0.45fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.timeline-search-wrap {
+  position: relative;
+}
+
+.timeline-search-input {
+  padding-left: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555A55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0.85rem center;
+  background-size: 1rem;
+}
+
+.timeline-toolbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   3. Chronological Vertical Timeline
+   -------------------------------------------------------------------------- */
+.timeline-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-block: var(--space-4);
+}
+
+/* Vertical center line on desktop */
+.timeline-track::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--color-sand-deep) 4%,
+    var(--color-sand-deep) 96%,
+    transparent
+  );
+}
+
+.timeline-period-marker {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  padding: 0.38rem 1.15rem;
+  background-color: var(--color-forest);
+  color: var(--text-inverse);
+  border: 2px solid var(--bg-page);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  box-shadow: var(--shadow-xs);
+}
+
+.timeline-entry {
+  position: relative;
+  width: calc(50% - var(--space-8));
+}
+
+.timeline-entry--left {
+  align-self: flex-start;
+}
+
+.timeline-entry--right {
+  align-self: flex-end;
+}
+
+/* Timeline node dot anchored to spine */
+.timeline-entry::before {
+  content: '';
+  position: absolute;
+  top: 1.8rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--color-terracotta-deep);
+  border: 3px solid var(--bg-page);
+  box-shadow: 0 0 0 1px var(--color-terracotta);
+  z-index: 2;
+}
+
+.timeline-entry--left::before {
+  right: calc(-1 * var(--space-8) - 7px);
+}
+
+.timeline-entry--right::before {
+  left: calc(-1 * var(--space-8) - 7px);
+}
+
+/* Scrapbook Memory Card */
+.timeline-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform var(--duration-base) var(--ease-smooth),
+    box-shadow var(--duration-base) var(--ease-smooth),
+    border-color var(--duration-base) var(--ease-smooth);
+}
+
+.timeline-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-warm);
+  box-shadow: var(--shadow-elevated);
+}
+
+.timeline-card:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 3px;
+}
+
+.timeline-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--color-ivory-muted);
+}
+
+.timeline-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-smooth);
+}
+
+.timeline-card:hover .timeline-card-media img {
+  transform: scale(1.03);
+}
+
+.timeline-card-mood {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.timeline-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.timeline-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.timeline-card-date {
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-md);
+  color: var(--color-terracotta-deep);
+  line-height: 1.1;
+}
+
+.timeline-card-journey {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.timeline-card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--color-forest);
+}
+
+.timeline-card-caption {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-muted);
+}
+
+.timeline-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Responsive Layout (Tablet & Mobile Single-Column Spine)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .timeline-controls-row {
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 0.7fr);
+  }
+
+  .timeline-search-wrap {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 980px) {
+  .timeline-track {
+    padding-left: var(--space-8);
+    gap: var(--space-6);
+  }
+
+  .timeline-track::before {
+    left: 12px;
+    transform: none;
+  }
+
+  .timeline-period-marker {
+    align-self: flex-start;
+  }
+
+  .timeline-entry {
+    width: 100%;
+    align-self: stretch;
+  }
+
+  .timeline-entry--left::before,
+  .timeline-entry--right::before {
+    left: calc(-1 * var(--space-8) + 6px);
+    right: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .timeline-controls-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timeline-track {
+    padding-left: var(--space-6);
+  }
+
+  .timeline-track::before {
+    left: 8px;
+  }
+
+  .timeline-entry--left::before,
+  .timeline-entry--right::before {
+    left: calc(-1 * var(--space-6) + 2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-card:hover {
+    transform: none !important;
+  }
+
+  .timeline-card:hover .timeline-card-media img {
+    transform: none !important;
+  }
+}

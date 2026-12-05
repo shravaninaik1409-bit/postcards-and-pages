@@ -1,0 +1,24 @@
+{
+  "name": "postcards-and-pages-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Postcards & Pages personal travel journal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "travel-journal",
+    "express",
+    "mysql"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.1"
+  }
+}

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Profile & Settings — Postcards & Pages. Manage your personal journal profile, reading preferences, and account settings."
+  >
+  <title>Profile &amp; Settings — Postcards &amp; Pages</title>
+
+  <!-- Global Design System & Workspace Shell -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <!-- Profile & Settings Page -->
+  <link rel="stylesheet" href="../css/profile.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/profile.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Skip to profile and settings</a>
+
+  <!-- ========================================================================
+       Top Journal Header
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="index.html">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <div class="dashboard-header-meta">
+        <span class="dashboard-date-pill">Journal Profile &amp; Settings</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">Back to Home</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle dashboard-nav-toggle"
+        data-nav-toggle
+        aria-controls="profile-nav"
+        aria-expanded="false"
+        aria-label="Toggle dashboard navigation"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Workspace Shell
+       ======================================================================== -->
+  <div class="container dashboard-shell">
+    <!-- Consistent Dashboard Sidebar -->
+    <nav
+      class="journal-sidebar paper-grain"
+      id="profile-nav"
+      data-nav-panel
+      aria-label="Dashboard navigation"
+    >
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Journal Pages</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="dashboard.html">Dashboard</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="journeys.html">My Journeys</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="map.html">Travel Map</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="timeline.html">Timeline</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="favourites.html">Favourites</a>
+          </li>
+        </ul>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Account</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link is-active" href="profile.html" aria-current="page">Profile / Settings</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="index.html">Back to Home</a>
+          </li>
+        </ul>
+      </div>
+
+      <p class="sidebar-note">
+        “A quiet corner tailored to the way you keep your memories.”
+      </p>
+    </nav>
+
+    <!-- Main Profile & Settings Content -->
+    <main id="main-content" class="dashboard-main">
+      <!-- 1. Page Heading -->
+      <header class="profile-header reveal reveal--up">
+        <div class="profile-header-copy">
+          <span class="section-eyebrow">Explorer Profile</span>
+          <h1 class="section-title">Your Journal &amp; Settings</h1>
+          <p class="section-subtitle">
+            Personalize your travel diary profile, reading layout preferences, and account details.
+          </p>
+        </div>
+        <span class="badge">Frontend Demonstration</span>
+      </header>
+
+      <!-- 2. Profile Overview & Inline Edit Panel -->
+      <section class="paper-surface paper-grain profile-card reveal reveal--up" aria-labelledby="profile-overview-heading">
+        <h2 id="profile-overview-heading" class="sr-only">Profile Overview</h2>
+
+        <div id="profile-status-banner" class="alert is-hidden" role="status" aria-live="polite" style="margin-bottom: var(--space-4);"></div>
+
+        <div class="profile-overview-layout">
+          <div class="profile-identity">
+            <div class="profile-avatar-frame">
+              <img
+                id="overview-avatar"
+                src="../assets/images/memory-cafe.jpg"
+                alt="Sample profile photograph"
+              >
+            </div>
+
+            <div class="profile-bio-block">
+              <div class="profile-name-row">
+                <h3 id="overview-name" class="profile-name"></h3>
+                <span class="tag tag--sage">Sample Profile</span>
+              </div>
+              <p id="overview-email" class="profile-email"></p>
+              <p id="overview-bio" class="profile-bio"></p>
+              <span id="overview-member-since" class="profile-member-since"></span>
+            </div>
+          </div>
+
+          <div class="profile-overview-actions">
+            <button
+              type="button"
+              id="open-edit-profile-btn"
+              class="btn btn-primary"
+              aria-expanded="false"
+              aria-controls="edit-profile-panel"
+            >
+              Edit Profile
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Edit Profile Form -->
+        <div id="edit-profile-panel" class="profile-edit-panel is-hidden">
+          <form id="edit-profile-form" class="settings-form" novalidate>
+            <div class="profile-edit-grid">
+              <div class="stack">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label form-label--required" for="edit-name">Full Name</label>
+                    <input
+                      type="text"
+                      id="edit-name"
+                      name="fullName"
+                      class="form-control"
+                      required
+                      aria-describedby="edit-name-error"
+                    >
+                    <span id="edit-name-error" class="form-error is-hidden"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label form-label--required" for="edit-email">Email Address</label>
+                    <input
+                      type="email"
+                      id="edit-email"
+                      name="email"
+                      class="form-control"
+                      required
+                      aria-describedby="edit-email-error"
+                    >
+                    <span id="edit-email-error" class="form-error is-hidden"></span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="edit-bio">Short Personal Bio</label>
+                  <textarea
+                    id="edit-bio"
+                    name="bio"
+                    class="form-control form-textarea"
+                    rows="3"
+                    placeholder="Write a short note about what you love to capture on your travels..."
+                  ></textarea>
+                </div>
+              </div>
+
+              <!-- Profile Photo Upload & Preview -->
+              <div class="avatar-upload-box">
+                <div class="profile-avatar-frame" style="width:92px;height:92px;">
+                  <img
+                    id="edit-avatar-preview"
+                    src="../assets/images/memory-cafe.jpg"
+                    alt="Profile photograph preview"
+                  >
+                </div>
+                <input
+                  type="file"
+                  id="edit-avatar-input"
+                  class="avatar-file-input"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                >
+                <span class="form-hint">Choose a JPG, PNG, WebP, or GIF photograph</span>
+                <div class="avatar-upload-actions">
+                  <button type="button" id="choose-avatar-btn" class="btn btn-secondary btn-sm">
+                    Change Photo
+                  </button>
+                  <button type="button" id="reset-avatar-btn" class="btn btn-ghost btn-sm">
+                    Reset
+                  </button>
+                </div>
+                <span id="edit-avatar-error" class="form-error is-hidden"></span>
+              </div>
+            </div>
+
+            <div class="settings-actions-row">
+              <button type="submit" id="save-profile-btn" class="btn btn-primary">
+                Save Changes
+              </button>
+              <button type="button" id="cancel-edit-profile-btn" class="btn btn-secondary">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. Journal Preferences & Account Settings -->
+      <div class="settings-sections-grid">
+        <!-- Journal Preferences -->
+        <section class="paper-surface paper-grain profile-card reveal reveal--up" aria-labelledby="preferences-heading">
+          <header class="settings-card-header">
+            <span class="section-eyebrow">Reading &amp; Display</span>
+            <h2 id="preferences-heading" class="settings-card-title">Journal Preferences</h2>
+            <p class="settings-card-subtitle">
+              Choose how dates, memories, and location details appear across your journal.
+            </p>
+          </header>
+
+          <form id="preferences-form" class="settings-form">
+            <div id="preferences-status-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+
+            <div class="form-group">
+              <label class="form-label" for="pref-date-format">Preferred Date Display Format</label>
+              <select id="pref-date-format" class="form-control form-select">
+                <option value="dmy-long">13 June 2026 (Day Month Year)</option>
+                <option value="mdy-long">June 13, 2026 (Month Day, Year)</option>
+                <option value="dmy-slash">13/06/2026 (DD/MM/YYYY)</option>
+                <option value="iso">2026-06-13 (YYYY-MM-DD)</option>
+              </select>
+              <span id="pref-date-preview" class="preference-preview-note"></span>
+            </div>
+
+            <fieldset class="form-group" style="border:0;padding:0;margin:0;">
+              <legend class="form-label" style="margin-bottom: var(--space-2);">Default Journal View</legend>
+              <div class="segmented-group">
+                <div class="segmented-option">
+                  <input type="radio" id="view-grid" name="defaultView" value="grid" checked>
+                  <label for="view-grid">Grid View</label>
+                </div>
+                <div class="segmented-option">
+                  <input type="radio" id="view-timeline" name="defaultView" value="timeline">
+                  <label for="view-timeline">Timeline View</label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-group">
+              <label class="form-label" for="pref-per-page">Memories Per Page</label>
+              <select id="pref-per-page" class="form-control form-select">
+                <option value="6">6 memories per page</option>
+                <option value="9">9 memories per page</option>
+                <option value="12">12 memories per page</option>
+                <option value="18">18 memories per page</option>
+              </select>
+            </div>
+
+            <div class="preference-switch-row">
+              <div class="preference-switch-copy">
+                <label class="preference-switch-title" for="pref-show-location">
+                  Show Location on Memory Cards
+                </label>
+                <span id="pref-location-status" class="form-hint"></span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="pref-show-location" checked>
+                <span class="toggle-switch-track" aria-hidden="true"></span>
+                <span class="sr-only">Toggle showing location information on memory cards</span>
+              </label>
+            </div>
+
+            <div class="settings-actions-row">
+              <button type="submit" id="save-preferences-btn" class="btn btn-primary">
+                Save Preferences
+              </button>
+              <button type="button" id="reset-preferences-btn" class="btn btn-ghost btn-sm">
+                Reset Defaults
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Account Settings -->
+        <section class="paper-surface paper-grain profile-card reveal reveal--up" aria-labelledby="account-heading">
+          <header class="settings-card-header">
+            <span class="section-eyebrow">Security &amp; Session</span>
+            <h2 id="account-heading" class="settings-card-title">Account Settings</h2>
+            <p class="settings-card-subtitle">
+              Frontend demonstration controls for password validation and session sign-out.
+            </p>
+          </header>
+
+          <form id="password-form" class="settings-form" novalidate>
+            <div id="password-status-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+
+            <div class="form-group">
+              <label class="form-label form-label--required" for="current-password">Current Password</label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="current-password"
+                  class="form-control"
+                  autocomplete="current-password"
+                  placeholder="Enter current password"
+                  required
+                  aria-describedby="current-password-error"
+                >
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  data-toggle-password="current-password"
+                  aria-pressed="false"
+                  aria-label="Toggle current password visibility"
+                >
+                  Show
+                </button>
+              </div>
+              <span id="current-password-error" class="form-error is-hidden"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label form-label--required" for="new-password">New Password</label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="new-password"
+                  class="form-control"
+                  autocomplete="new-password"
+                  placeholder="Minimum 8 characters"
+                  required
+                  aria-describedby="new-password-error"
+                >
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  data-toggle-password="new-password"
+                  aria-pressed="false"
+                  aria-label="Toggle new password visibility"
+                >
+                  Show
+                </button>
+              </div>
+              <span id="new-password-error" class="form-error is-hidden"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label form-label--required" for="confirm-password">Confirm Password</label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="confirm-password"
+                  class="form-control"
+                  autocomplete="new-password"
+                  placeholder="Re-enter new password"
+                  required
+                  aria-describedby="confirm-password-error"
+                >
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  data-toggle-password="confirm-password"
+                  aria-pressed="false"
+                  aria-label="Toggle confirm password visibility"
+                >
+                  Show
+                </button>
+              </div>
+              <span id="confirm-password-error" class="form-error is-hidden"></span>
+            </div>
+
+            <div class="settings-actions-row">
+              <button type="submit" id="update-password-btn" class="btn btn-primary">
+                Update Password (Demo)
+              </button>
+            </div>
+          </form>
+
+          <!-- Sign Out Card -->
+          <div class="session-box">
+            <div class="session-box-copy">
+              <span class="session-box-title">Current Session</span>
+              <span class="form-hint">Sign out of your journal preview session</span>
+            </div>
+            <button
+              type="button"
+              id="signout-trigger-btn"
+              class="btn btn-secondary btn-sm"
+              data-modal-open="signout-modal"
+            >
+              Sign Out
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            Your personal travel journal for collecting journeys, photographs, and quiet reflections.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="dashboard.html">Dashboard</a></li>
+            <li><a class="footer-link" href="journeys.html">My Journeys</a></li>
+            <li><a class="footer-link" href="map.html">Travel Map</a></li>
+            <li><a class="footer-link" href="timeline.html">Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Keepsakes</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="favourites.html">Favourites</a></li>
+            <li><a class="footer-link" href="profile.html">Profile / Settings</a></li>
+            <li><a class="footer-link" href="index.html">Back to Home</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Profile &amp; Settings · Frontend demonstration</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Sign Out Confirmation Modal (Frontend Demo Only)
+       ======================================================================== -->
+  <div
+    class="modal-backdrop"
+    id="signout-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="signout-modal-title"
+    aria-hidden="true"
+  >
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="signout-modal-title">Sign Out of Journal?</h2>
+        <button
+          type="button"
+          class="modal-close"
+          data-modal-close
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body stack">
+        <p>
+          This is a <strong>frontend demonstration</strong>. Real session sign-out will be connected
+          to Express sessions in the backend phase.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Stay Signed In</button>
+        <button type="button" id="confirm-demo-signout" class="btn btn-primary">
+          Confirm Demo Sign Out
+        </button>
+        <a href="index.html" class="btn btn-ghost">Go to Home</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

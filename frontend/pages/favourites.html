@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Saved Moments — Postcards & Pages. Revisit your favourite travel photographs, stories, and keepsakes."
+  >
+  <title>Favourites — Postcards &amp; Pages</title>
+
+  <!-- Global Design System & Workspace Shell -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <!-- Favourites Page -->
+  <link rel="stylesheet" href="../css/favourites.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/favourites.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Skip to saved moments</a>
+
+  <!-- ========================================================================
+       Top Journal Header
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="index.html">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <div class="dashboard-header-meta">
+        <span class="dashboard-date-pill">Keepsakes · Favourites</span>
+        <a href="index.html" class="btn btn-ghost btn-sm">Back to Home</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle dashboard-nav-toggle"
+        data-nav-toggle
+        aria-controls="favourites-nav"
+        aria-expanded="false"
+        aria-label="Toggle dashboard navigation"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Workspace Shell
+       ======================================================================== -->
+  <div class="container dashboard-shell">
+    <!-- Consistent Dashboard Sidebar -->
+    <nav
+      class="journal-sidebar paper-grain"
+      id="favourites-nav"
+      data-nav-panel
+      aria-label="Dashboard navigation"
+    >
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Journal Pages</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="dashboard.html">Dashboard</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="journeys.html">My Journeys</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="map.html">Travel Map</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="timeline.html">Timeline</a>
+          </li>
+          <li>
+            <a class="sidebar-link is-active" href="favourites.html" aria-current="page">Favourites</a>
+          </li>
+        </ul>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Account</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="profile.html">Profile / Settings</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="index.html">Back to Home</a>
+          </li>
+        </ul>
+      </div>
+
+      <p class="sidebar-note">
+        “The pages you turn back to most often.”
+      </p>
+    </nav>
+
+    <!-- Main Favourites Content -->
+    <main id="main-content" class="dashboard-main">
+      <!-- 1. Page Heading & Dynamic Summary -->
+      <header class="favourites-header reveal reveal--up">
+        <div class="favourites-header-copy">
+          <span class="section-eyebrow">Favourite Keepsakes</span>
+          <h1 class="section-title">Saved Moments</h1>
+          <p class="section-subtitle">
+            The memories you want to keep close.
+          </p>
+        </div>
+
+        <div class="favourites-stats-strip" aria-label="Favourite memories summary">
+          <div class="fav-stat-pill">
+            <strong id="stat-fav-total" class="fav-stat-value">0</strong>
+            <span class="fav-stat-label">Favourite Memories</span>
+          </div>
+          <div class="fav-stat-pill">
+            <strong id="stat-fav-journeys" class="fav-stat-value">0</strong>
+            <span class="fav-stat-label">Journeys Represented</span>
+          </div>
+          <div class="fav-stat-pill">
+            <strong id="stat-fav-recent" class="fav-stat-value">—</strong>
+            <span class="fav-stat-label">Most Recent Favourite</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Removal Confirmation Banner -->
+      <div id="fav-feedback-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+
+      <!-- 2. Search, Filters & Sort Toolbar -->
+      <section
+        id="favourites-toolbar"
+        class="favourites-toolbar paper-surface paper-grain reveal reveal--up"
+        aria-label="Filter and sort favourite memories"
+      >
+        <div class="favourites-controls-row">
+          <div class="fav-search-wrap">
+            <label class="sr-only" for="fav-search">Search by memory title or location</label>
+            <input
+              type="search"
+              id="fav-search"
+              class="form-control fav-search-input"
+              placeholder="Search by memory title or location..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div>
+            <label class="sr-only" for="fav-journey-filter">Filter by journey</label>
+            <select id="fav-journey-filter" class="form-control form-select">
+              <option value="all">All Journeys</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="sr-only" for="fav-mood-filter">Filter by mood</label>
+            <select id="fav-mood-filter" class="form-control form-select">
+              <option value="all">All Moods</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="sr-only" for="fav-sort">Sort favourite memories</label>
+            <select id="fav-sort" class="form-control form-select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+
+          <button type="button" id="fav-reset-btn" class="btn btn-secondary btn-sm">
+            Reset Filters
+          </button>
+        </div>
+
+        <div class="favourites-toolbar-meta">
+          <span id="fav-results-count" aria-live="polite"></span>
+          <span class="fav-hand-note">Click the heart on any print to remove it from favourites</span>
+        </div>
+      </section>
+
+      <!-- 3. Favourite Memories Scrapbook Gallery -->
+      <section aria-label="Favourite memories gallery">
+        <div id="favourites-grid" class="favourites-grid"></div>
+
+        <!-- Empty Search / Filter State -->
+        <div id="favourites-empty-search" class="empty-state is-hidden" aria-live="polite">
+          <div class="empty-state-mark" aria-hidden="true"></div>
+          <h2 class="empty-state-title">No saved moments match those filters.</h2>
+          <p class="empty-state-text">
+            Try clearing your search or resetting the journey and mood filters to view all saved favourites.
+          </p>
+          <div class="empty-state-actions">
+            <button type="button" id="fav-empty-search-reset" class="btn btn-secondary">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty State When All Favourites Are Removed -->
+        <div id="favourites-empty-all" class="empty-state is-hidden" aria-live="polite">
+          <div class="empty-state-mark" aria-hidden="true"></div>
+          <h2 class="empty-state-title">No favourite memories saved yet.</h2>
+          <p class="empty-state-text">
+            Revisit your travel albums and mark the moments you want to keep closest here.
+          </p>
+          <div class="empty-state-actions">
+            <a href="journeys.html" class="btn btn-primary">Explore My Journeys</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            Your personal travel journal for collecting journeys, photographs, and quiet reflections.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="dashboard.html">Dashboard</a></li>
+            <li><a class="footer-link" href="journeys.html">My Journeys</a></li>
+            <li><a class="footer-link" href="map.html">Travel Map</a></li>
+            <li><a class="footer-link" href="timeline.html">Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Keepsakes</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="favourites.html">Favourites</a></li>
+            <li><a class="footer-link" href="profile.html">Profile / Settings</a></li>
+            <li><a class="footer-link" href="index.html">Back to Home</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Saved Moments · Sample favourites</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

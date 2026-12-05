@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Begin a New Chapter — Create a new travel journey album in Postcards & Pages."
+  >
+  <title>Begin a New Chapter — Postcards &amp; Pages</title>
+
+  <!-- Global Design System & Workspace Shell -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <!-- Create New Journey Page -->
+  <link rel="stylesheet" href="../css/create-journey.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/create-journey.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Skip to journey form</a>
+
+  <!-- ========================================================================
+       Top Journal Header
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="index.html">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <div class="dashboard-header-meta">
+        <span class="dashboard-date-pill">New Journal Chapter</span>
+        <a href="journeys.html" class="btn btn-ghost btn-sm">Back to Journeys</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle dashboard-nav-toggle"
+        data-nav-toggle
+        aria-controls="create-journey-nav"
+        aria-expanded="false"
+        aria-label="Toggle dashboard navigation"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Workspace Shell
+       ======================================================================== -->
+  <div class="container dashboard-shell">
+    <!-- Consistent Dashboard Sidebar -->
+    <nav
+      class="journal-sidebar paper-grain"
+      id="create-journey-nav"
+      data-nav-panel
+      aria-label="Dashboard navigation"
+    >
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Journal Pages</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="dashboard.html">Dashboard</a>
+          </li>
+          <li>
+            <a class="sidebar-link is-active" href="journeys.html" aria-current="page">My Journeys</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="map.html">Travel Map</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="timeline.html">Timeline</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="favourites.html">Favourites</a>
+          </li>
+        </ul>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Account</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="profile.html">Profile / Settings</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="index.html">Back to Home</a>
+          </li>
+        </ul>
+      </div>
+
+      <p class="sidebar-note">
+        “Every chapter begins with a place and a blank page.”
+      </p>
+    </nav>
+
+    <!-- Main Form Area -->
+    <main id="main-content" class="dashboard-main">
+      <header class="create-header reveal reveal--up">
+        <a href="journeys.html" class="back-link">&larr; Back to My Journeys</a>
+        <span class="section-eyebrow">New Album</span>
+        <h1 class="section-title">Begin a New Chapter</h1>
+        <p class="section-subtitle">
+          Every journey starts somewhere. Give this one a name.
+        </p>
+      </header>
+
+      <div class="create-layout">
+        <!-- Form Card -->
+        <section class="paper-surface paper-grain journey-form-card reveal reveal--up" aria-label="Create new journey form">
+          <form id="create-journey-form" class="journey-form" novalidate>
+            <div id="form-status-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+
+            <!-- Journey Title -->
+            <div class="form-group">
+              <label class="form-label form-label--required" for="journey-title">
+                Journey Title
+              </label>
+              <input
+                type="text"
+                id="journey-title"
+                name="title"
+                class="form-control"
+                placeholder="e.g. A Weekend in the Mountains"
+                required
+                aria-describedby="title-error"
+              >
+              <span id="title-error" class="form-error is-hidden"></span>
+            </div>
+
+            <!-- Destination & Country -->
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label form-label--required" for="journey-destination">
+                  Destination
+                </label>
+                <input
+                  type="text"
+                  id="journey-destination"
+                  name="destination"
+                  class="form-control"
+                  placeholder="Where did you go?"
+                  required
+                  aria-describedby="destination-error"
+                >
+                <span id="destination-error" class="form-error is-hidden"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label form-label--required" for="journey-country">
+                  Country
+                </label>
+                <input
+                  type="text"
+                  id="journey-country"
+                  name="country"
+                  class="form-control"
+                  placeholder="e.g. India"
+                  required
+                  aria-describedby="country-error"
+                >
+                <span id="country-error" class="form-error is-hidden"></span>
+              </div>
+            </div>
+
+            <!-- Journey Dates -->
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="journey-start-date">Start Date</label>
+                <input
+                  type="date"
+                  id="journey-start-date"
+                  name="startDate"
+                  class="form-control"
+                >
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="journey-end-date">End Date</label>
+                <input
+                  type="date"
+                  id="journey-end-date"
+                  name="endDate"
+                  class="form-control"
+                  aria-describedby="end-date-error"
+                >
+                <span id="end-date-error" class="form-error is-hidden"></span>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+              <label class="form-label" for="journey-description">
+                Description <span class="text-muted">(Optional)</span>
+              </label>
+              <textarea
+                id="journey-description"
+                name="description"
+                class="form-control form-textarea"
+                placeholder="Tell us a little about this journey..."
+              ></textarea>
+            </div>
+
+            <!-- Cover Photograph -->
+            <div class="form-group">
+              <label class="form-label" for="journey-cover-input">Cover Photograph</label>
+
+              <div class="cover-upload-box">
+                <input
+                  type="file"
+                  id="journey-cover-input"
+                  name="coverImage"
+                  class="cover-upload-input"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                >
+
+                <div id="cover-upload-empty" class="cover-upload-empty">
+                  <p class="form-hint">
+                    No cover photograph selected yet. Choose a JPG, PNG, WebP, or GIF image to preview your album cover.
+                  </p>
+                  <button type="button" id="choose-cover-btn" class="btn btn-secondary btn-sm">
+                    Choose Cover Photograph
+                  </button>
+                </div>
+
+                <div id="cover-preview-wrap" class="cover-preview-wrap is-hidden">
+                  <div class="cover-preview-frame">
+                    <img id="cover-preview-img" alt="Selected journey cover preview">
+                  </div>
+                  <div class="cover-preview-meta">
+                    <span id="cover-file-name" class="cover-file-name"></span>
+                    <div class="cover-preview-actions">
+                      <button type="button" id="replace-cover-btn" class="btn btn-secondary btn-sm">
+                        Replace Photo
+                      </button>
+                      <button type="button" id="remove-cover-btn" class="btn btn-ghost btn-sm">
+                        Remove Photo
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <span id="cover-error" class="form-error is-hidden"></span>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+              <button type="submit" id="save-journey-btn" class="btn btn-primary btn-lg">
+                Save Journey
+              </button>
+              <a href="journeys.html" class="btn btn-secondary btn-lg">
+                Cancel
+              </a>
+            </div>
+          </form>
+        </section>
+
+        <!-- Live Album Cover Preview -->
+        <aside class="preview-aside reveal reveal--up" aria-label="Live album cover preview">
+          <span class="preview-aside-label">Album Cover Preview</span>
+
+          <article class="album-cover">
+            <div class="album-cover-media">
+              <div id="preview-card-placeholder" class="preview-placeholder-media" style="width:100%;height:100%;">
+                <span>Your cover photograph will appear here</span>
+              </div>
+              <img
+                id="preview-card-img"
+                class="is-hidden"
+                alt="Album cover preview"
+              >
+            </div>
+            <div class="album-cover-body">
+              <div class="cluster" style="justify-content: space-between;">
+                <span id="preview-location" class="tag tag--sage">Destination, Country</span>
+                <span id="preview-dates" class="album-cover-meta">Dates to be added</span>
+              </div>
+              <h2 id="preview-title" class="album-cover-title">Untitled Journey</h2>
+              <p id="preview-description" class="preview-description">
+                Your notes and opening thoughts for this chapter will appear here.
+              </p>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            Your personal travel journal for collecting journeys, photographs, and quiet reflections.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="dashboard.html">Dashboard</a></li>
+            <li><a class="footer-link" href="journeys.html">My Journeys</a></li>
+            <li><a class="footer-link" href="map.html">Travel Map</a></li>
+            <li><a class="footer-link" href="timeline.html">Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Keepsakes</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="favourites.html">Favourites</a></li>
+            <li><a class="footer-link" href="profile.html">Profile / Settings</a></li>
+            <li><a class="footer-link" href="index.html">Back to Home</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Create New Journey · Frontend validation &amp; preview</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

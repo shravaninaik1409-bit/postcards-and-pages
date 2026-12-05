@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Individual Journey Album — Postcards & Pages. Revisit travel photographs, captions, locations, and moods from a single trip."
+  >
+  <title>Journey Album — Postcards &amp; Pages</title>
+
+  <!-- Global Design System & Workspace Shell -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <!-- Individual Journey Album -->
+  <link rel="stylesheet" href="../css/album.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/album.js" defer></script>
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Skip to album content</a>
+
+  <!-- ========================================================================
+       Top Journal Header
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a class="navbar-brand" href="index.html">
+        <span class="navbar-brand-name">Postcards &amp; Pages</span>
+        <span class="navbar-brand-tagline">Every place has a story to tell.</span>
+      </a>
+
+      <div class="dashboard-header-meta">
+        <span class="dashboard-date-pill">Travel Scrapbook · Album</span>
+        <a href="journeys.html" class="btn btn-ghost btn-sm">All Journeys</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle dashboard-nav-toggle"
+        data-nav-toggle
+        aria-controls="album-nav"
+        aria-expanded="false"
+        aria-label="Toggle dashboard navigation"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Workspace Shell
+       ======================================================================== -->
+  <div class="container dashboard-shell">
+    <!-- Consistent Dashboard Sidebar -->
+    <nav
+      class="journal-sidebar paper-grain"
+      id="album-nav"
+      data-nav-panel
+      aria-label="Dashboard navigation"
+    >
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Journal Pages</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="dashboard.html">Dashboard</a>
+          </li>
+          <li>
+            <a class="sidebar-link is-active" href="journeys.html" aria-current="page">My Journeys</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="map.html">Travel Map</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="timeline.html">Timeline</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="favourites.html">Favourites</a>
+          </li>
+        </ul>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="stack" style="gap: var(--space-2);">
+        <span class="sidebar-section-label">Account</span>
+        <ul class="sidebar-nav-list">
+          <li>
+            <a class="sidebar-link" href="profile.html">Profile / Settings</a>
+          </li>
+          <li>
+            <a class="sidebar-link" href="index.html">Back to Home</a>
+          </li>
+        </ul>
+      </div>
+
+      <p class="sidebar-note">
+        “Pages filled with light, distance, and quiet company.”
+      </p>
+    </nav>
+
+    <!-- Main Album Content -->
+    <main id="main-content" class="dashboard-main">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="dashboard.html">Dashboard</a>
+        <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+        <a href="journeys.html">My Journeys</a>
+        <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+        <span id="breadcrumb-title" class="breadcrumb-current" aria-current="page"></span>
+      </nav>
+
+      <!-- Demo Notice Banner (populated on demo delete confirm) -->
+      <div id="album-demo-banner" class="alert alert--info is-hidden" role="status" aria-live="polite"></div>
+
+      <!-- 1. Journey Cover Section -->
+      <section class="album-hero paper-surface paper-grain reveal reveal--up" aria-labelledby="album-title">
+        <figure class="photo-frame photo-frame--postcard album-hero-photo">
+          <div class="photo-frame-media">
+            <img id="album-cover-img" src="../assets/images/journey-mountains.jpg" alt="Journey cover photograph">
+          </div>
+          <figcaption id="album-note" class="photo-frame-caption"></figcaption>
+        </figure>
+
+        <div class="album-hero-details">
+          <div class="album-hero-meta">
+            <span id="album-destination" class="tag tag--sage"></span>
+            <span id="album-dates" class="badge"></span>
+          </div>
+
+          <h1 id="album-title" class="album-hero-title"></h1>
+          <p id="album-description" class="album-hero-description"></p>
+
+          <div class="album-hero-stats">
+            <span id="album-photo-count"></span>
+          </div>
+
+          <div class="album-actions">
+            <a href="add-memory.html" class="btn btn-primary">
+              + Add New Memory
+            </a>
+            <a id="edit-journey-link" href="create-journey.html?mode=edit" class="btn btn-secondary">
+              Edit Journey
+            </a>
+            <button
+              type="button"
+              class="btn btn-secondary btn-delete-outline"
+              data-modal-open="delete-journey-modal"
+            >
+              Delete Journey
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Memories Gallery -->
+      <section aria-labelledby="memories-gallery-heading">
+        <header class="section-header section-header--split reveal reveal--up" style="margin-bottom: var(--space-5);">
+          <div>
+            <span class="section-eyebrow">Scrapbook Collection</span>
+            <h2 class="section-title" id="memories-gallery-heading">Memories from This Journey</h2>
+          </div>
+          <span class="section-note">Click any photograph to open its story</span>
+        </header>
+
+        <!-- Search & Mood Filter Toolbar -->
+        <div class="album-toolbar paper-surface paper-grain reveal reveal--up" style="margin-bottom: var(--space-6);">
+          <div class="album-toolbar-row">
+            <div class="album-search-wrap">
+              <label class="sr-only" for="memory-search">Search memories by caption or location</label>
+              <input
+                type="search"
+                id="memory-search"
+                class="form-control album-search-input"
+                placeholder="Search memories by caption or location..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div id="mood-filters" class="mood-filters" role="group" aria-label="Filter memories by mood"></div>
+          </div>
+
+          <div class="album-toolbar-meta">
+            <span id="memories-count" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Editorial Scrapbook Grid -->
+        <div id="album-memories-grid" class="album-memories-grid"></div>
+
+        <!-- Empty Search / Filter State -->
+        <div id="album-empty-search" class="empty-state is-hidden" aria-live="polite">
+          <div class="empty-state-mark" aria-hidden="true"></div>
+          <h3 class="empty-state-title">No matching memories in this album.</h3>
+          <p class="empty-state-text">
+            Try clearing your search text or selecting All Moods to view every photograph from this journey.
+          </p>
+          <div class="empty-state-actions">
+            <button type="button" id="reset-album-filters" class="btn btn-secondary">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       Footer
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Postcards &amp; Pages</p>
+          <p class="footer-tagline">Every place has a story to tell.</p>
+          <p class="footer-description">
+            Your personal travel journal for collecting journeys, photographs, and quiet reflections.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Workspace</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="dashboard.html">Dashboard</a></li>
+            <li><a class="footer-link" href="journeys.html">My Journeys</a></li>
+            <li><a class="footer-link" href="map.html">Travel Map</a></li>
+            <li><a class="footer-link" href="timeline.html">Timeline</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading">Keepsakes</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="favourites.html">Favourites</a></li>
+            <li><a class="footer-link" href="profile.html">Profile / Settings</a></li>
+            <li><a class="footer-link" href="index.html">Back to Home</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
+        <span>Journey Album · Sample memories</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Delete Journey Confirmation Modal (Frontend Demo Only)
+       ======================================================================== -->
+  <div
+    class="modal-backdrop"
+    id="delete-journey-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-journey-title"
+    aria-hidden="true"
+  >
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="delete-journey-title">Delete This Journey?</h2>
+        <button
+          type="button"
+          class="modal-close"
+          data-modal-close
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body stack">
+        <p>
+          This is a <strong>frontend demonstration</strong>. Confirming here will not delete any real
+          journey or photographs.
+        </p>
+        <p class="text-muted">
+          Permanent album removal will be connected once backend API and database integration are implemented.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button type="button" id="confirm-demo-delete" class="btn btn-danger">
+          Confirm Demo Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
