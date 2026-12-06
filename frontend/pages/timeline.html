@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="../css/timeline.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/timeline.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -57,9 +59,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening your travel timeline.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Workspace Shell
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Consistent Dashboard Sidebar -->
     <nav
       class="journal-sidebar paper-grain"
@@ -136,7 +170,11 @@
       </header>
 
       <!-- 2. Search & Filter Toolbar -->
-      <section class="timeline-toolbar paper-surface paper-grain reveal reveal--up" aria-label="Filter timeline memories">
+      <section
+        id="timeline-toolbar"
+        class="timeline-toolbar paper-surface paper-grain reveal reveal--up is-hidden"
+        aria-label="Filter timeline memories"
+      >
         <div class="timeline-controls-row">
           <div class="timeline-search-wrap">
             <label class="sr-only" for="timeline-search">Search by memory title or location</label>
@@ -176,7 +214,25 @@
 
       <!-- 3. Chronological Vertical Timeline -->
       <section aria-label="Chronological travel memories">
-        <div id="timeline-track" class="timeline-track"></div>
+        <!-- Loading State -->
+        <div id="timeline-loading-state" class="paper-surface paper-grain timeline-state-card" aria-live="polite">
+          <span class="section-eyebrow">Opening Chronicle</span>
+          <h2 class="section-title">Loading your timeline...</h2>
+          <p class="section-subtitle">Gathering travel memories across your journeys.</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="timeline-error-state" class="error-state is-hidden" role="alert">
+          <h2 class="error-state-title">Unable to Load Timeline</h2>
+          <p id="timeline-error-message" class="error-state-text">
+            Something went wrong while loading your travel memories. Please try again.
+          </p>
+          <div class="empty-state-actions">
+            <button type="button" id="timeline-retry-btn" class="btn btn-primary">Try Again</button>
+          </div>
+        </div>
+
+        <div id="timeline-track" class="timeline-track is-hidden"></div>
 
         <!-- Empty Search / Filter State -->
         <div id="timeline-empty-state" class="empty-state is-hidden" aria-live="polite">
@@ -189,6 +245,19 @@
             <button type="button" id="timeline-empty-reset" class="btn btn-secondary">
               Reset Filters
             </button>
+          </div>
+        </div>
+
+        <!-- Empty All Memories State -->
+        <div id="timeline-empty-all" class="empty-state is-hidden" aria-live="polite">
+          <div class="empty-state-mark" aria-hidden="true"></div>
+          <h2 class="empty-state-title">Your timeline has no memories yet.</h2>
+          <p class="empty-state-text">
+            Create a travel journey or add your first memory to watch your chronological story unfold here.
+          </p>
+          <div class="empty-state-actions">
+            <a href="journeys.html" class="btn btn-primary">Explore My Journeys</a>
+            <a href="create-journey.html" class="btn btn-secondary">Create New Journey</a>
           </div>
         </div>
       </section>
@@ -231,7 +300,7 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
-        <span>Travel Timeline · Chronological preview</span>
+        <span>Travel Timeline · Personal travel chronicle</span>
       </div>
     </div>
   </footer>

@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="../css/memory.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/memory.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -36,7 +38,7 @@
 
       <div class="dashboard-header-meta">
         <span class="dashboard-date-pill">Diary Entry · Keepsake</span>
-        <a href="album.html?id=manali" class="btn btn-ghost btn-sm" data-album-link>Back to Album</a>
+        <a href="journeys.html" class="btn btn-ghost btn-sm" data-album-link>Back to Album</a>
       </div>
 
       <button
@@ -57,9 +59,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening this memory entry.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Workspace Shell
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Consistent Dashboard Sidebar -->
     <nav
       class="journal-sidebar paper-grain"
@@ -109,33 +143,66 @@
 
     <!-- Main Memory Content -->
     <main id="main-content" class="dashboard-main">
-      <!-- Breadcrumb & Back to Album -->
-      <div class="memory-top-bar">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="dashboard.html">Dashboard</a>
-          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
-          <a href="journeys.html">My Journeys</a>
-          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
-          <a href="album.html?id=manali" data-album-link>Journey Album</a>
-          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
-          <span id="breadcrumb-memory-title" class="breadcrumb-current" aria-current="page"></span>
-        </nav>
+      <!-- Loading State -->
+      <section id="memory-loading-state" class="paper-surface paper-grain memory-state-card" aria-live="polite">
+        <span class="section-eyebrow">Opening Entry</span>
+        <h1 class="section-title">Loading memory details...</h1>
+        <p class="section-subtitle">Fetching photographs and notes from your travel journal.</p>
+      </section>
 
-        <a href="album.html?id=manali" class="back-link" data-album-link>&larr; Back to Album</a>
-      </div>
+      <!-- Error State -->
+      <section id="memory-error-state" class="error-state is-hidden" role="alert">
+        <h1 class="error-state-title">Unable to Load Memory</h1>
+        <p id="memory-error-message" class="error-state-text">
+          Something went wrong while loading this memory. Please try again.
+        </p>
+        <div class="empty-state-actions">
+          <button type="button" id="memory-retry-btn" class="btn btn-primary">Try Again</button>
+          <a href="journeys.html" class="btn btn-secondary">Back to My Journeys</a>
+        </div>
+      </section>
 
       <!-- Memory Detail View -->
-      <div id="memory-detail-view" class="stack" style="gap: var(--space-8);">
-        <div id="memory-demo-banner" class="alert alert--info is-hidden" role="status" aria-live="polite"></div>
+      <div id="memory-detail-view" class="stack is-hidden" style="gap: var(--space-8);">
+        <!-- Breadcrumb & Back to Album -->
+        <div class="memory-top-bar">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+            <a href="journeys.html">My Journeys</a>
+            <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+            <a href="journeys.html" id="breadcrumb-album-link" data-album-link>Journey Album</a>
+            <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+            <span id="breadcrumb-memory-title" class="breadcrumb-current" aria-current="page"></span>
+          </nav>
+
+          <a href="journeys.html" class="back-link" data-album-link>&larr; Back to Album</a>
+        </div>
+
+        <div id="memory-status-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
 
         <!-- 1. Main Presentation Spread -->
         <section class="memory-hero-spread paper-surface paper-grain reveal reveal--up" aria-labelledby="memory-title">
-          <figure class="photo-frame photo-frame--postcard memory-featured-frame">
-            <div class="photo-frame-media">
-              <img id="memory-photo" src="../assets/images/journey-coorg.jpg" alt="Featured memory photograph">
+          <div class="memory-media-column">
+            <figure class="photo-frame photo-frame--postcard memory-featured-frame">
+              <div class="photo-frame-media">
+                <img id="memory-photo" alt="Featured memory photograph" hidden>
+                <div id="memory-photo-placeholder" class="memory-photo-placeholder">
+                  <span id="memory-placeholder-title" class="memory-photo-placeholder-title"></span>
+                  <span class="memory-photo-placeholder-hint">No photograph uploaded for this memory</span>
+                </div>
+              </div>
+              <figcaption id="memory-frame-caption" class="photo-frame-caption"></figcaption>
+            </figure>
+
+            <div id="memory-gallery-strip" class="memory-gallery-strip is-hidden" aria-label="Memory photograph gallery">
+              <div class="memory-gallery-meta">
+                <span id="memory-gallery-count"></span>
+                <span>Select a photograph to inspect</span>
+              </div>
+              <div id="memory-thumbs-row" class="memory-thumbs-row" role="group" aria-label="Memory photographs"></div>
             </div>
-            <figcaption id="memory-frame-caption" class="photo-frame-caption"></figcaption>
-          </figure>
+          </div>
 
           <div class="memory-header-details">
             <div class="memory-meta-badges">
@@ -194,7 +261,7 @@
             <div class="memory-keepsake-list">
               <div class="keepsake-item">
                 <span class="keepsake-label">Journey Album</span>
-                <a id="memory-journey-link" href="album.html?id=manali" class="keepsake-value"></a>
+                <a id="memory-journey-link" href="journeys.html" class="keepsake-value"></a>
               </div>
 
               <div class="keepsake-item">
@@ -229,12 +296,10 @@
         <div class="empty-state-mark" aria-hidden="true"></div>
         <h1 class="empty-state-title">We couldn’t find that memory.</h1>
         <p class="empty-state-text">
-          This sample memory identifier does not exist in the current demonstration album. Return to
-          the journey album to browse available memories.
+          This memory does not exist or is not accessible from your account.
         </p>
         <div class="empty-state-actions">
-          <a href="album.html?id=manali" class="btn btn-primary" data-album-link>Back to Journey Album</a>
-          <a href="memory.html" class="btn btn-secondary">View Default Memory</a>
+          <a href="journeys.html" class="btn btn-primary">Back to My Journeys</a>
         </div>
       </section>
     </main>
@@ -276,13 +341,13 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
-        <span>Memory Detail · Sample diary page</span>
+        <span>Memory Detail · Personal travel journal</span>
       </div>
     </div>
   </footer>
 
   <!-- ========================================================================
-       Delete Memory Confirmation Modal (Frontend Demo Only)
+       Delete Memory Confirmation Modal
        ======================================================================== -->
   <div
     class="modal-backdrop"
@@ -305,18 +370,18 @@
         </button>
       </div>
       <div class="modal-body stack">
+        <div id="delete-memory-error" class="alert alert--error is-hidden" role="alert"></div>
         <p>
-          This is a <strong>frontend demonstration</strong>. Confirming here will not permanently
-          delete any memory or photograph.
+          Are you sure you want to permanently delete this memory? This action cannot be undone.
         </p>
         <p class="text-muted">
-          Permanent removal will be connected once backend API and database integration are implemented.
+          Deleting this entry also permanently removes its attached photographs, tags, and favourite status.
         </p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
-        <button type="button" id="confirm-demo-delete-memory" class="btn btn-danger">
-          Confirm Demo Delete
+        <button type="button" id="confirm-delete-memory-btn" class="btn btn-danger">
+          Delete Memory
         </button>
       </div>
     </div>

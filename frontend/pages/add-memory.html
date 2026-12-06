@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="../css/add-memory.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/add-memory.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -35,8 +37,8 @@
       </a>
 
       <div class="dashboard-header-meta">
-        <span class="dashboard-date-pill">New Scrapbook Entry</span>
-        <a href="album.html?id=manali" class="btn btn-ghost btn-sm" data-album-link>Back to Album</a>
+        <span id="memory-header-pill" class="dashboard-date-pill">New Scrapbook Entry</span>
+        <a href="journeys.html" class="btn btn-ghost btn-sm" data-album-link>Back to Album</a>
       </div>
 
       <button
@@ -57,9 +59,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening the memory editor.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Workspace Shell
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Consistent Dashboard Sidebar -->
     <nav
       class="journal-sidebar paper-grain"
@@ -109,35 +143,64 @@
 
     <!-- Main Content -->
     <main id="main-content" class="dashboard-main">
-      <!-- Breadcrumb -->
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="dashboard.html">Dashboard</a>
-        <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
-        <a href="journeys.html">My Journeys</a>
-        <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
-        <a href="album.html?id=manali" data-album-link>Journey Album</a>
-        <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
-        <span class="breadcrumb-current" aria-current="page">Add Memory</span>
-      </nav>
+      <!-- Journey Verification Loading State -->
+      <section id="add-memory-loading-state" class="paper-surface paper-grain memory-state-card" aria-live="polite">
+        <span class="section-eyebrow">Opening Memory Editor</span>
+        <h1 class="section-title">Loading journey details...</h1>
+        <p class="section-subtitle">Verifying your travel chapter before preparing the form.</p>
+      </section>
 
-      <!-- Page Heading -->
-      <header class="memory-page-header reveal reveal--up">
-        <div class="memory-header-copy">
-          <a href="album.html?id=manali" class="back-link" data-album-link>&larr; Back to Album</a>
-          <h1 class="section-title">Preserve This Moment</h1>
-          <p class="section-subtitle">
-            Every little detail makes a memory worth keeping.
-          </p>
-          <div class="journey-context-pill">
-            <span>Adding to journey:</span>
-            <strong id="memory-journey-name">A Weekend in the Mountains – Manali, Himachal Pradesh</strong>
-          </div>
+      <!-- Journey Error / Missing / Inaccessible State -->
+      <section id="add-memory-error-state" class="error-state is-hidden" role="alert">
+        <h1 id="add-memory-error-title" class="error-state-title">Unable to Open Memory Editor</h1>
+        <p id="add-memory-error-message" class="error-state-text">
+          This journey could not be loaded. Please select a valid journey before adding a memory.
+        </p>
+        <div class="empty-state-actions">
+          <button type="button" id="add-memory-retry-btn" class="btn btn-primary is-hidden">Try Again</button>
+          <a href="journeys.html" class="btn btn-secondary">Back to My Journeys</a>
         </div>
-      </header>
+      </section>
 
-      <!-- Memory Entry Form -->
-      <form id="add-memory-form" novalidate>
-        <div id="memory-form-banner" class="alert is-hidden" role="status" aria-live="polite" style="margin-bottom: var(--space-5);"></div>
+      <!-- Editor Content (revealed once journey ownership is verified) -->
+      <div id="add-memory-content" class="stack is-hidden" style="gap: var(--space-6);">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="dashboard.html">Dashboard</a>
+          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+          <a href="journeys.html">My Journeys</a>
+          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+          <a href="journeys.html" id="breadcrumb-album-link" data-album-link>Journey Album</a>
+          <span class="breadcrumb-sep" aria-hidden="true">&gt;</span>
+          <span id="breadcrumb-current" class="breadcrumb-current" aria-current="page">Add Memory</span>
+        </nav>
+
+        <!-- Page Heading -->
+        <header class="memory-page-header reveal reveal--up">
+          <div class="memory-header-copy">
+            <a href="journeys.html" class="back-link" data-album-link>&larr; Back to Album</a>
+            <h1 id="add-memory-page-title" class="section-title">Preserve This Moment</h1>
+            <p id="add-memory-page-subtitle" class="section-subtitle">
+              Every little detail makes a memory worth keeping.
+            </p>
+            <div class="journey-context-pill">
+              <span id="memory-journey-prefix">Adding to journey:</span>
+              <strong id="memory-journey-name">Loading journey...</strong>
+            </div>
+          </div>
+        </header>
+
+        <!-- Memory Entry Form -->
+        <form id="add-memory-form" novalidate>
+          <div id="memory-form-banner" class="alert is-hidden" role="status" aria-live="polite" style="margin-bottom: var(--space-5);"></div>
+          <div id="memory-partial-actions" class="memory-partial-actions is-hidden">
+            <button type="button" id="retry-photos-upload-btn" class="btn btn-secondary btn-sm">
+              Retry Photo Upload
+            </button>
+            <a id="continue-to-album-link" href="journeys.html" class="btn btn-ghost btn-sm" data-album-link>
+              Return to Journey Album
+            </a>
+          </div>
 
         <div class="memory-form-layout">
           <!-- Main Area: Photographs & Story -->
@@ -145,9 +208,22 @@
             <!-- Photograph Upload Section -->
             <section class="paper-surface paper-grain memory-panel reveal reveal--up" aria-labelledby="upload-section-heading">
               <h2 class="panel-heading" id="upload-section-heading">Photographs</h2>
-              <p class="panel-subtext">
-                Select one or more travel photographs (JPG, JPEG, PNG, or WEBP) to preview in your scrapbook.
+              <p id="upload-section-subtext" class="panel-subtext">
+                Select up to 10 travel photographs (JPG, PNG, WebP, or GIF, up to 8 MB each) for this memory.
               </p>
+
+              <!-- Saved Photographs (Edit Mode Only) -->
+              <div id="existing-photos-section" class="existing-photos-section is-hidden">
+                <div class="existing-photos-header">
+                  <span id="existing-photos-count" class="existing-photos-count">Saved Photographs</span>
+                  <span class="form-hint">Removing a photo deletes it immediately from this memory</span>
+                </div>
+                <span id="existing-photos-error" class="form-error is-hidden" role="alert"></span>
+                <div id="existing-photos-grid" class="photo-previews-grid" aria-live="polite"></div>
+                <p id="existing-photos-empty-note" class="form-hint is-hidden">
+                  No saved photographs remain on this memory. You can add new photographs below.
+                </p>
+              </div>
 
               <div class="upload-dropzone">
                 <input
@@ -155,7 +231,7 @@
                   id="memory-photos-input"
                   name="photos"
                   class="upload-file-input"
-                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
                   multiple
                 >
 
@@ -239,6 +315,7 @@
                   id="memory-title"
                   name="title"
                   class="form-control"
+                  maxlength="150"
                   placeholder="e.g. Morning in the Mountains"
                   required
                   aria-describedby="memory-title-error"
@@ -266,6 +343,7 @@
                   id="memory-location"
                   name="location"
                   class="form-control"
+                  maxlength="180"
                   placeholder="e.g. Solang Valley, Manali"
                   required
                   aria-describedby="memory-location-error"
@@ -347,13 +425,14 @@
               <button type="submit" id="save-memory-btn" class="btn btn-primary btn-lg">
                 Save Memory
               </button>
-              <a href="album.html?id=manali" class="btn btn-secondary btn-lg" data-album-link>
+              <a href="journeys.html" id="cancel-memory-link" class="btn btn-secondary btn-lg" data-album-link>
                 Cancel
               </a>
             </div>
           </div>
         </div>
       </form>
+      </div>
     </main>
   </div>
 
@@ -393,47 +472,9 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
-        <span>Add New Memory · Frontend preview</span>
+        <span>Add New Memory · Personal travel journal</span>
       </div>
     </div>
   </footer>
-
-  <!-- ========================================================================
-       Demonstration Save Memory Modal
-       ======================================================================== -->
-  <div
-    class="modal-backdrop"
-    id="save-memory-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="save-memory-modal-title"
-    aria-hidden="true"
-  >
-    <div class="modal modal--sm">
-      <div class="modal-header">
-        <h2 class="modal-title" id="save-memory-modal-title">Memory Preview Ready</h2>
-        <button
-          type="button"
-          class="modal-close"
-          data-modal-close
-          aria-label="Close modal"
-        >
-          &times;
-        </button>
-      </div>
-      <div class="modal-body stack">
-        <p id="save-memory-summary"></p>
-        <p class="text-muted">
-          This memory is a <strong>frontend demonstration only</strong> and has not been permanently
-          saved. Uploading photographs and storing entries will be enabled once backend API and
-          database integration are implemented.
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-modal-close>Keep Editing</button>
-        <a href="album.html?id=manali" class="btn btn-primary" data-album-link>Return to Album</a>
-      </div>
-    </div>
-  </div>
 </body>
 </html>

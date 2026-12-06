@@ -12,8 +12,12 @@ section[id] {
    -------------------------------------------------------------------------- */
 .hero {
   position: relative;
-  padding-block: clamp(var(--space-8), 4.5vw, var(--space-16)) var(--space-12);
+  padding-block: clamp(var(--space-5), 2.5vw, var(--space-8)) clamp(var(--space-6), 3vw, var(--space-8));
   overflow-x: clip;
+}
+
+.hero + .section {
+  padding-top: clamp(var(--space-8), 4vw, var(--space-12));
 }
 
 .hero-grid {
@@ -27,10 +31,11 @@ section[id] {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .hero-title {
+  margin-top: calc(-1 * var(--space-1));
   font-size: clamp(2.4rem, 4.6vw, 3.75rem);
   line-height: 1.1;
   color: var(--color-forest);
@@ -80,29 +85,29 @@ section[id] {
 .hero-collage {
   position: relative;
   display: grid;
-  padding: var(--space-4) var(--space-2) var(--space-12) var(--space-8);
+  padding: var(--space-2) var(--space-2) var(--space-4) var(--space-6);
 }
 
 .hero-photo-main {
   width: 100%;
-  max-width: 560px;
+  max-width: 470px;
   justify-self: end;
 }
 
 .hero-photo-main .photo-frame-media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
 }
 
 .hero-photo-secondary {
   position: relative;
-  width: min(54%, 290px);
-  margin-top: -5.5rem;
+  width: min(46%, 230px);
+  margin-top: -8.25rem;
   justify-self: start;
   z-index: 2;
 }
 
 .hero-photo-secondary .photo-frame-media {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
 }
 
 .hero-postmark {
@@ -228,6 +233,47 @@ section[id] {
   aspect-ratio: 4 / 3;
 }
 
+.landing-capability-text {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-muted);
+}
+
+/* Keep static showcase cards grounded and non-clickable */
+.landing-static-card {
+  cursor: default;
+}
+
+.album-cover.landing-static-card:hover {
+  transform: none;
+  box-shadow: var(--shadow-album);
+}
+
+.album-cover.landing-static-card:hover .album-cover-media img {
+  transform: none;
+}
+
+.photo-frame.landing-static-card:hover {
+  transform: none;
+  box-shadow: var(--shadow-photo);
+}
+
+.photo-frame--tilted-left.landing-static-card:hover {
+  transform: rotate(-1.6deg);
+}
+
+.photo-frame--tilted-right.landing-static-card:hover {
+  transform: rotate(1.6deg);
+}
+
+@media (max-width: 768px) {
+  .photo-frame--tilted-left.landing-static-card:hover,
+  .photo-frame--tilted-right.landing-static-card:hover {
+    transform: rotate(0deg);
+  }
+}
+
 /* --------------------------------------------------------------------------
    5. Inspirational Quote Band
    -------------------------------------------------------------------------- */
@@ -304,14 +350,14 @@ section[id] {
   .hero-grid,
   .philosophy-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-10);
+    gap: var(--space-8);
   }
 
   .hero-collage {
-    max-width: 600px;
+    max-width: 540px;
     width: 100%;
     margin-inline: auto;
-    padding: var(--space-2) 0 var(--space-6) 0;
+    padding: var(--space-2) 0 var(--space-4) 0;
   }
 
   .hero-photo-main {
@@ -319,8 +365,8 @@ section[id] {
   }
 
   .hero-photo-secondary {
-    width: min(50%, 240px);
-    margin-top: -4.5rem;
+    width: min(46%, 220px);
+    margin-top: -5.5rem;
   }
 
   .memories-mosaic {
@@ -342,7 +388,11 @@ section[id] {
 
 @media (max-width: 768px) {
   .hero {
-    padding-block: var(--space-8) var(--space-12);
+    padding-block: var(--space-4) var(--space-8);
+  }
+
+  .hero-grid {
+    gap: var(--space-6);
   }
 
   .hero-title {

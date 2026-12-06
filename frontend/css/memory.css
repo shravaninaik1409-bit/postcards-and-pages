@@ -71,8 +71,98 @@
   border-radius: var(--radius-lg);
 }
 
+.memory-media-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .memory-featured-frame .photo-frame-media {
   aspect-ratio: 4 / 3;
+}
+
+.memory-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-6);
+  text-align: center;
+  background:
+    radial-gradient(circle at top right, rgba(184, 121, 96, 0.14), transparent 55%),
+    var(--bg-surface-alt);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.memory-photo-placeholder-title {
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-md);
+  color: var(--color-terracotta-deep);
+}
+
+.memory-gallery-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.memory-gallery-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.memory-thumbs-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: var(--space-2);
+}
+
+.memory-thumb-btn {
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-smooth),
+    transform var(--duration-fast) var(--ease-smooth);
+}
+
+.memory-thumb-btn:hover {
+  border-color: var(--color-terracotta);
+  transform: translateY(-1px);
+}
+
+.memory-thumb-btn.is-active {
+  border-color: var(--color-forest);
+  box-shadow: var(--shadow-xs);
+}
+
+.memory-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+
+.memory-state-card {
+  padding: clamp(var(--space-6), 4vw, var(--space-10));
+  border-radius: var(--radius-lg);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .memory-header-details {

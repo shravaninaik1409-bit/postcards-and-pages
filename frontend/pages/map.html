@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="../css/map.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/map.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -57,9 +59,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening your travel map.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Workspace Shell
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Consistent Dashboard Sidebar -->
     <nav
       class="journal-sidebar paper-grain"
@@ -136,7 +170,11 @@
       </header>
 
       <!-- 2. Search & Journey Filter Toolbar -->
-      <section class="map-toolbar paper-surface paper-grain reveal reveal--up" aria-label="Filter map destinations">
+      <section
+        id="map-toolbar"
+        class="map-toolbar paper-surface paper-grain reveal reveal--up is-hidden"
+        aria-label="Filter map destinations"
+      >
         <div class="map-controls-row">
           <div class="map-search-wrap">
             <label class="sr-only" for="map-search">Search destination names and states</label>
@@ -167,13 +205,44 @@
         </div>
       </section>
 
-      <!-- 3. Illustrative Atlas & Destination Detail Panel -->
-      <section id="map-workspace" class="map-workspace reveal reveal--up" aria-label="Interactive illustrative travel map">
+      <!-- Loading State -->
+      <section id="map-loading-state" class="paper-surface paper-grain map-state-card" aria-live="polite">
+        <span class="section-eyebrow">Opening Travel Atlas</span>
+        <h2 class="section-title">Loading your journeys...</h2>
+        <p class="section-subtitle">Gathering saved destinations and map coordinates from your journal.</p>
+      </section>
+
+      <!-- Error State -->
+      <section id="map-error-state" class="error-state is-hidden" role="alert">
+        <h2 class="error-state-title">Unable to Load Travel Map</h2>
+        <p id="map-error-message" class="error-state-text">
+          Something went wrong while loading your journeys. Please try again.
+        </p>
+        <div class="empty-state-actions">
+          <button type="button" id="map-retry-btn" class="btn btn-primary">Try Again</button>
+        </div>
+      </section>
+
+      <!-- Empty All Journeys State -->
+      <section id="map-empty-all" class="empty-state is-hidden" aria-live="polite">
+        <div class="empty-state-mark" aria-hidden="true"></div>
+        <h2 class="empty-state-title">No journeys on your travel map yet.</h2>
+        <p class="empty-state-text">
+          Create your first journey to record destinations, photographs, and travel coordinates here.
+        </p>
+        <div class="empty-state-actions">
+          <a href="create-journey.html" class="btn btn-primary">+ Create New Journey</a>
+          <a href="journeys.html" class="btn btn-secondary">Go to My Journeys</a>
+        </div>
+      </section>
+
+      <!-- 3. Atlas & Destination Detail Panel -->
+      <section id="map-workspace" class="map-workspace reveal reveal--up is-hidden" aria-label="Interactive travel map">
         <!-- Map Canvas -->
         <div class="atlas-card paper-surface paper-grain">
           <div class="atlas-canvas">
-            <span class="atlas-demo-badge">
-              Illustrative Travel Atlas · Frontend Demonstration (non-geographic pin arrangement)
+            <span id="atlas-mode-badge" class="atlas-demo-badge">
+              Travel Atlas · Saved Geographic Coordinates
             </span>
 
             <!-- Vintage Atlas Topographic & Compass SVG Backdrop -->
@@ -225,6 +294,17 @@
 
             <!-- Clickable Marker Pins -->
             <div id="atlas-markers-layer" class="atlas-markers-layer"></div>
+
+            <!-- Helpful Fallback When No Visible Journeys Have Saved Coordinates -->
+            <div id="atlas-no-coords-state" class="atlas-no-coords-overlay is-hidden" aria-live="polite">
+              <span class="section-eyebrow">Coordinates Not Yet Saved</span>
+              <h2 class="atlas-no-coords-title">No map pins positioned yet</h2>
+              <p class="atlas-no-coords-text">
+                Your journeys do not have latitude and longitude saved yet, so no pins are guessed on the map.
+                Select any destination below to view its album details or open it directly.
+              </p>
+              <a href="journeys.html" class="btn btn-secondary btn-sm">Browse My Journeys</a>
+            </div>
           </div>
 
           <div class="atlas-legend">
@@ -235,21 +315,25 @@
               </span>
               <span class="legend-item">
                 <span class="legend-dot legend-dot--visited" aria-hidden="true"></span>
-                Visited Place
+                Pinned Place
               </span>
               <span class="legend-item">
                 <span class="legend-line" aria-hidden="true"></span>
                 Journey Trail
               </span>
             </div>
-            <span>Non-geographic sample layout</span>
+            <span id="atlas-legend-note">Positioned from saved latitude &amp; longitude</span>
           </div>
         </div>
 
         <!-- Selected Destination Detail Panel -->
         <aside class="destination-detail-card paper-surface paper-grain" aria-live="polite" aria-label="Selected destination details">
           <div class="detail-photo-wrap">
-            <img id="detail-photo" src="../assets/images/journey-mountains.jpg" alt="Selected destination photograph">
+            <img id="detail-photo" alt="Selected journey cover photograph" hidden>
+            <div id="detail-photo-placeholder" class="map-photo-placeholder">
+              <span id="detail-placeholder-title" class="map-photo-placeholder-title"></span>
+              <span>No cover photograph uploaded yet</span>
+            </div>
           </div>
 
           <div class="detail-meta-row">
@@ -260,6 +344,7 @@
           <h2 id="detail-title" class="detail-title"></h2>
           <p id="detail-state" class="detail-state"></p>
           <p id="detail-description" class="detail-description"></p>
+          <p id="detail-counts" class="detail-counts"></p>
 
           <div class="detail-footer">
             <div class="detail-journey-name">
@@ -287,14 +372,23 @@
         </div>
       </section>
 
+      <!-- Unlocated Journeys Fallback List (when journeys lack coordinates) -->
+      <section id="unlocated-journeys-section" class="unlocated-panel paper-surface paper-grain is-hidden" aria-label="Journeys without saved coordinates">
+        <div class="unlocated-panel-header">
+          <h2 class="unlocated-panel-title">Journeys Without Saved Coordinates</h2>
+          <span class="form-hint">Coordinates are optional and never guessed automatically — select a journey to inspect it</span>
+        </div>
+        <div id="unlocated-journeys-list" class="unlocated-chips"></div>
+      </section>
+
       <!-- 4. Destination Collection -->
-      <section aria-labelledby="destinations-list-heading">
+      <section id="destinations-section" class="is-hidden" aria-labelledby="destinations-list-heading">
         <header class="section-header section-header--split reveal reveal--up" style="margin-bottom: var(--space-5);">
           <div>
             <span class="section-eyebrow">Destination Index</span>
-            <h2 class="section-title" id="destinations-list-heading">Pinned Destinations</h2>
+            <h2 class="section-title" id="destinations-list-heading">Visited Destinations</h2>
           </div>
-          <span class="section-note">Click any card to focus its pin</span>
+          <span class="section-note">Click any card to inspect or open its album</span>
         </header>
 
         <div id="destinations-grid" class="destinations-grid"></div>
@@ -338,7 +432,7 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
-        <span>Travel Map · Illustrative demonstration</span>
+        <span>Travel Map · Personal travel atlas</span>
       </div>
     </div>
   </footer>

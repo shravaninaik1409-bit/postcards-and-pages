@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Sign in to Postcards & Pages — return to your personal travel journal, albums, and saved memories."
+  >
+  <title>Welcome Back — Postcards &amp; Pages</title>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <!-- Login Split-Screen Layout -->
+  <link rel="stylesheet" href="../css/login.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/login.js" defer></script>
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main-content">Skip to sign in form</a>
+
+  <main id="main-content" class="auth-shell">
+    <!-- Left Column: Brand & Clean Editorial Sign In Form -->
+    <section class="auth-form-pane" aria-labelledby="login-heading">
+      <a class="auth-brand" href="index.html" aria-label="Postcards & Pages home">
+        <span class="auth-brand-dot" aria-hidden="true"></span>
+        <span class="auth-brand-name">Postcards &amp; Pages</span>
+      </a>
+
+      <div class="auth-form-wrap">
+        <header class="auth-header">
+          <h1 id="login-heading" class="auth-title">Welcome Back</h1>
+          <p class="auth-subtitle">
+            Where your journeys and quiet memories await your return.
+          </p>
+        </header>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <div id="login-status-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+
+          <!-- Email Address -->
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <polyline points="3 7 12 13 21 7"></polyline>
+              </svg>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                class="form-control form-control--with-icon"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+                aria-describedby="login-email-error"
+              >
+            </div>
+            <span id="login-email-error" class="form-error is-hidden"></span>
+          </div>
+
+          <!-- Password with Show/Hide Toggle -->
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                class="form-control form-control--with-icon form-control--password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+                aria-describedby="login-password-error"
+              >
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-toggle-password="login-password"
+                aria-pressed="false"
+                aria-label="Toggle password visibility"
+              >
+                Show
+              </button>
+            </div>
+            <span id="login-password-error" class="form-error is-hidden"></span>
+          </div>
+
+          <!-- Remember Me & Forgot Password -->
+          <div class="auth-options-row">
+            <label class="form-check">
+              <input type="checkbox" id="login-remember" name="remember">
+              <span>Remember me</span>
+            </label>
+            <a class="auth-inline-link" href="forgot-password.html">Forgot Password?</a>
+          </div>
+
+          <!-- Primary Submit -->
+          <button type="submit" id="login-submit-btn" class="btn btn-primary btn-lg auth-submit-btn">
+            Sign In
+          </button>
+        </form>
+
+        <hr class="auth-divider">
+
+        <p class="auth-switch-text">
+          Don’t have an account? <a href="register.html">Create one</a>
+        </p>
+      </div>
+
+      <p class="auth-footer-note">
+        <a href="index.html">&larr; Return to Postcards &amp; Pages</a>
+      </p>
+    </section>
+
+    <!-- Right Column: Travel Scene Dissolving Into Warm Ivory -->
+    <aside class="auth-visual-pane" aria-label="Travel journal scenery">
+      <img
+        src="../assets/images/hero-coast.jpg"
+        alt="Sunlit coastal limestone terrace framed by olive branches overlooking terracotta rooftops and a calm sea"
+        class="auth-visual-img"
+      >
+      <span class="auth-visual-caption">“Every place has a story to tell.”</span>
+    </aside>
+  </main>
+</body>
+</html>

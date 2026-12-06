@@ -205,8 +205,46 @@
 
 .memory-photo-link {
   display: block;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   border-radius: 2px;
+}
+
+.memory-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-4);
+  text-align: center;
+  background:
+    radial-gradient(circle at top right, rgba(184, 121, 96, 0.14), transparent 55%),
+    var(--bg-surface-alt);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.memory-photo-placeholder-title {
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-sm, 1.05rem);
+  color: var(--color-terracotta-deep);
+}
+
+.memory-card-title {
+  margin: var(--space-3) 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: 1.25;
+  color: var(--color-forest);
+}
+
+.memory-photo-count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }
 
 .memory-photo-link:hover img {
@@ -242,6 +280,43 @@
 
 .is-hidden {
   display: none !important;
+}
+
+.album-state-card {
+  padding: clamp(var(--space-6), 4vw, var(--space-10));
+  border-radius: var(--radius-lg);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.album-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-6);
+  text-align: center;
+  background:
+    radial-gradient(circle at top right, rgba(184, 121, 96, 0.14), transparent 55%),
+    var(--bg-surface-alt);
+  color: var(--text-muted);
+}
+
+.album-cover-placeholder-title {
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-md);
+  color: var(--color-terracotta-deep);
+}
+
+.album-cover-placeholder-hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }
 
 /* --------------------------------------------------------------------------

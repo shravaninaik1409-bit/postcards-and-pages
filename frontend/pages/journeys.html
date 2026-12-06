@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="../css/journeys.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/journeys.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -57,9 +59,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening your journey albums.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Workspace Shell (Sidebar Navigation + Main Albums Area)
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Consistent Dashboard Sidebar -->
     <nav
       class="journal-sidebar paper-grain"
@@ -181,14 +215,57 @@
         </div>
 
         <div class="journeys-toolbar-meta">
-          <span id="results-count" aria-live="polite">Showing 6 of 6 journeys</span>
+          <span id="results-count" aria-live="polite">Loading journeys...</span>
           <span class="journeys-count-note">Click the heart on any cover to mark a favourite</span>
         </div>
       </section>
 
+      <div id="journeys-feedback-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+
       <!-- 3. Journey Albums Grid -->
       <section aria-label="Journey albums collection">
-        <div id="journeys-grid" class="journeys-grid"></div>
+        <!-- Loading Skeleton State -->
+        <div id="journeys-loading-state" class="journeys-grid" aria-live="polite" aria-label="Loading journeys">
+          <article class="album-cover" aria-hidden="true">
+            <div class="album-cover-media skeleton skeleton--media"></div>
+            <div class="album-cover-body stack">
+              <div class="skeleton skeleton--title"></div>
+              <div class="skeleton skeleton--text"></div>
+              <div class="skeleton skeleton--text"></div>
+            </div>
+          </article>
+          <article class="album-cover" aria-hidden="true">
+            <div class="album-cover-media skeleton skeleton--media"></div>
+            <div class="album-cover-body stack">
+              <div class="skeleton skeleton--title"></div>
+              <div class="skeleton skeleton--text"></div>
+              <div class="skeleton skeleton--text"></div>
+            </div>
+          </article>
+          <article class="album-cover" aria-hidden="true">
+            <div class="album-cover-media skeleton skeleton--media"></div>
+            <div class="album-cover-body stack">
+              <div class="skeleton skeleton--title"></div>
+              <div class="skeleton skeleton--text"></div>
+              <div class="skeleton skeleton--text"></div>
+            </div>
+          </article>
+        </div>
+
+        <div id="journeys-grid" class="journeys-grid is-hidden"></div>
+
+        <!-- Error State -->
+        <div id="journeys-error-state" class="error-state is-hidden" role="alert">
+          <h2 class="error-state-title">Unable to Load Journeys</h2>
+          <p id="journeys-error-message" class="error-state-text">
+            Something went wrong while fetching your journeys. Please try again.
+          </p>
+          <div class="empty-state-actions">
+            <button type="button" id="journeys-retry-btn" class="btn btn-primary">
+              Try Again
+            </button>
+          </div>
+        </div>
 
         <!-- Empty Search / Filter Results State -->
         <div id="empty-search-state" class="empty-state is-hidden" aria-live="polite">
@@ -257,7 +334,7 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
-        <span>Journey Albums · Sample collection</span>
+        <span>Journey Albums · Personal travel archive</span>
       </div>
     </div>
   </footer>

@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Postcards & Pages — Register Page Styles
+   Extends shared split-screen layout from login.css
+   ========================================================================== */
+
+@import url('./login.css');
+
+/* --------------------------------------------------------------------------
+   Password Strength Meter & Requirements Checklist
+   -------------------------------------------------------------------------- */
+.password-strength-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.strength-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.strength-label-title {
+  color: var(--text-muted);
+}
+
+.strength-label-value {
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.strength-label-value.is-weak {
+  color: var(--color-error);
+}
+
+.strength-label-value.is-fair {
+  color: var(--color-terracotta-deep);
+}
+
+.strength-label-value.is-strong {
+  color: var(--color-forest);
+}
+
+.strength-meter-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  height: 5px;
+}
+
+.strength-bar {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ivory-muted);
+  transition: background-color var(--duration-fast) var(--ease-smooth);
+}
+
+.strength-bar.is-weak {
+  background-color: var(--color-error);
+}
+
+.strength-bar.is-fair {
+  background-color: var(--color-terracotta);
+}
+
+.strength-bar.is-strong {
+  background-color: var(--color-forest);
+}
+
+.password-rules-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.password-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.password-rule::before {
+  content: '○';
+  font-size: 0.7rem;
+  color: var(--text-subtle);
+}
+
+.password-rule.is-met {
+  color: var(--color-forest);
+  font-weight: 500;
+}
+
+.password-rule.is-met::before {
+  content: '●';
+  color: var(--color-forest);
+}
+
+.terms-check-row {
+  align-items: flex-start;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.terms-check-row input {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .password-rules-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strength-bar {
+    transition: none !important;
+  }
+}

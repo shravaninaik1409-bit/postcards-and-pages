@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="../css/create-journey.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/create-journey.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -57,9 +59,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening your journey composer.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Workspace Shell
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Consistent Dashboard Sidebar -->
     <nav
       class="journal-sidebar paper-grain"
@@ -123,6 +157,14 @@
         <section class="paper-surface paper-grain journey-form-card reveal reveal--up" aria-label="Create new journey form">
           <form id="create-journey-form" class="journey-form" novalidate>
             <div id="form-status-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+            <div id="cover-partial-actions" class="is-hidden" style="display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-4);">
+              <button type="button" id="retry-cover-upload-btn" class="btn btn-secondary btn-sm">
+                Retry Cover Upload
+              </button>
+              <a id="continue-to-album-link" href="journeys.html" class="btn btn-ghost btn-sm">
+                Continue to Saved Journey
+              </a>
+            </div>
 
             <!-- Journey Title -->
             <div class="form-group">

@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="../css/profile.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/profile.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -57,9 +59,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening your profile and settings.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Workspace Shell
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Consistent Dashboard Sidebar -->
     <nav
       class="journal-sidebar paper-grain"
@@ -118,7 +152,7 @@
             Personalize your travel diary profile, reading layout preferences, and account details.
           </p>
         </div>
-        <span class="badge">Frontend Demonstration</span>
+        <span class="badge">Journal Account</span>
       </header>
 
       <!-- 2. Profile Overview & Inline Edit Panel -->
@@ -132,15 +166,15 @@
             <div class="profile-avatar-frame">
               <img
                 id="overview-avatar"
-                src="../assets/images/memory-cafe.jpg"
-                alt="Sample profile photograph"
+                alt="Profile photograph"
+                hidden
               >
+              <span id="overview-avatar-initials" class="profile-avatar-initials" aria-hidden="true"></span>
             </div>
 
             <div class="profile-bio-block">
               <div class="profile-name-row">
                 <h3 id="overview-name" class="profile-name"></h3>
-                <span class="tag tag--sage">Sample Profile</span>
               </div>
               <p id="overview-email" class="profile-email"></p>
               <p id="overview-bio" class="profile-bio"></p>
@@ -211,9 +245,10 @@
                 <div class="profile-avatar-frame" style="width:92px;height:92px;">
                   <img
                     id="edit-avatar-preview"
-                    src="../assets/images/memory-cafe.jpg"
                     alt="Profile photograph preview"
+                    hidden
                   >
+                  <span id="edit-avatar-initials" class="profile-avatar-initials" aria-hidden="true"></span>
                 </div>
                 <input
                   type="file"
@@ -420,7 +455,7 @@
           <div class="session-box">
             <div class="session-box-copy">
               <span class="session-box-title">Current Session</span>
-              <span class="form-hint">Sign out of your journal preview session</span>
+              <span class="form-hint">Sign out of your active journal session</span>
             </div>
             <button
               type="button"
@@ -501,17 +536,16 @@
         </button>
       </div>
       <div class="modal-body stack">
+        <div id="signout-error-banner" class="alert alert--error is-hidden" role="alert"></div>
         <p>
-          This is a <strong>frontend demonstration</strong>. Real session sign-out will be connected
-          to Express sessions in the backend phase.
+          Are you sure you want to close this session and sign out of Postcards &amp; Pages?
         </p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-modal-close>Stay Signed In</button>
         <button type="button" id="confirm-demo-signout" class="btn btn-primary">
-          Confirm Demo Sign Out
+          Sign Out
         </button>
-        <a href="index.html" class="btn btn-ghost">Go to Home</a>
       </div>
     </div>
   </div>

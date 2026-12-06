@@ -18,6 +18,8 @@
   <link rel="stylesheet" href="../css/dashboard.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/dashboard.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -34,7 +36,7 @@
       </a>
 
       <div class="dashboard-header-meta">
-        <span class="dashboard-date-pill">Personal Journal · Vol. 01</span>
+        <span class="dashboard-date-pill" id="header-user-badge">Personal Journal</span>
         <a href="index.html" class="btn btn-ghost btn-sm">Back to Home</a>
       </div>
 
@@ -56,9 +58,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening your personal travel desk.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Dashboard Shell (Sidebar Index + Main Journal Canvas)
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Sidebar / Responsive Drawer -->
     <nav
       class="journal-sidebar paper-grain"
@@ -91,6 +125,16 @@
 
       <div class="stack" style="gap: var(--space-2);">
         <span class="sidebar-section-label">Account</span>
+        <div class="sidebar-user-card" id="sidebar-user-card">
+          <div class="sidebar-user-avatar" id="sidebar-user-avatar" aria-hidden="true">
+            <img id="sidebar-user-avatar-img" alt="" hidden>
+            <span id="sidebar-user-initials"></span>
+          </div>
+          <div class="sidebar-user-details">
+            <strong class="sidebar-user-name" id="sidebar-user-name"></strong>
+            <span class="sidebar-user-email" id="sidebar-user-email" hidden></span>
+          </div>
+        </div>
         <ul class="sidebar-nav-list">
           <li>
             <a class="sidebar-link" href="profile.html">Profile / Settings</a>
@@ -117,324 +161,197 @@
 
     <!-- Main Dashboard Content -->
     <main id="main-content" class="dashboard-main">
-      <!-- 1. Welcome Section -->
+      <!-- 1. Welcome Banner -->
       <section class="welcome-banner paper-grain reveal reveal--up" aria-labelledby="welcome-heading">
         <div class="welcome-copy">
           <span class="section-eyebrow">Your Travel Desk</span>
-          <h1 class="welcome-title" id="welcome-heading">Good morning, Explorer!</h1>
-          <p class="welcome-subtitle">
-            Every journey has a story. Let's revisit yours.
+          <h1 class="welcome-title" id="welcome-heading">Welcome to your journal</h1>
+          <p class="welcome-subtitle" id="welcome-subtitle">
+            Every journey has a story. Let’s revisit yours.
           </p>
+          <nav class="welcome-shortcuts" aria-label="Quick journal shortcuts">
+            <a href="journeys.html" class="welcome-shortcut-pill">My Journeys</a>
+            <a href="map.html" class="welcome-shortcut-pill">Travel Map</a>
+            <a href="timeline.html" class="welcome-shortcut-pill">Timeline</a>
+            <a href="favourites.html" class="welcome-shortcut-pill">Favourites</a>
+          </nav>
         </div>
         <div class="welcome-actions">
-          <a href="journeys.html?action=new" class="btn btn-primary btn-lg">
+          <a id="welcome-create-journey-btn" href="create-journey.html" class="btn btn-primary btn-lg">
             + Create New Journey
           </a>
-        </div>
-      </section>
-
-      <!-- 2. Travel Statistics -->
-      <section aria-label="Travel statistics">
-        <div class="stats-grid">
-          <article class="stat-card reveal reveal--up">
-            <span class="stat-label">Total Journeys</span>
-            <strong class="stat-value">12</strong>
-            <span class="stat-caption">3 chapters this year</span>
-          </article>
-
-          <article class="stat-card reveal reveal--up">
-            <span class="stat-label">Total Photographs</span>
-            <strong class="stat-value">248</strong>
-            <span class="stat-caption">Film scans &amp; prints</span>
-          </article>
-
-          <article class="stat-card reveal reveal--up">
-            <span class="stat-label">Destinations Visited</span>
-            <strong class="stat-value">19</strong>
-            <span class="stat-caption">Across 7 countries</span>
-          </article>
-
-          <article class="stat-card reveal reveal--up">
-            <span class="stat-label">Favourite Memories</span>
-            <strong class="stat-value">34</strong>
-            <span class="stat-caption">Starred keepsakes</span>
-          </article>
-        </div>
-      </section>
-
-      <!-- 3. Quick Actions -->
-      <section aria-labelledby="quick-actions-heading">
-        <header class="section-header dashboard-section-header reveal reveal--up">
-          <span class="section-eyebrow">Quick Shortcuts</span>
-          <h2 class="section-title" id="quick-actions-heading">Pick Up Where You Left Off</h2>
-        </header>
-
-        <div class="quick-actions-grid">
-          <a href="journeys.html?action=new" class="quick-action-card reveal reveal--up">
-            <span class="quick-action-kicker">New Album</span>
-            <span class="quick-action-title">Create New Journey</span>
-            <span class="quick-action-hint">Start a fresh trip chapter</span>
-          </a>
-
-          <a href="memory.html?action=new" class="quick-action-card reveal reveal--up">
-            <span class="quick-action-kicker">New Entry</span>
-            <span class="quick-action-title">Add a Memory</span>
-            <span class="quick-action-hint">Save a photo &amp; reflection</span>
-          </a>
-
-          <a href="map.html" class="quick-action-card reveal reveal--up">
-            <span class="quick-action-kicker">Atlas</span>
-            <span class="quick-action-title">View Travel Map</span>
-            <span class="quick-action-hint">Trace places you’ve been</span>
-          </a>
-
-          <a href="timeline.html" class="quick-action-card reveal reveal--up">
-            <span class="quick-action-kicker">Chronicle</span>
-            <span class="quick-action-title">Explore Timeline</span>
-            <span class="quick-action-hint">Walk through trips by date</span>
+          <a id="welcome-secondary-btn" href="journeys.html" class="btn btn-secondary btn-lg">
+            My Journeys
           </a>
         </div>
       </section>
 
-      <!-- 4. Recent Journeys -->
-      <section aria-labelledby="recent-journeys-heading">
-        <header class="section-header section-header--split dashboard-section-header reveal reveal--up">
+      <!-- Dashboard Data Loading State -->
+      <section id="dashboard-data-loading" class="paper-surface paper-grain dashboard-state-card" aria-live="polite">
+        <span class="section-eyebrow">Opening Journal</span>
+        <h2 class="section-title">Loading your travel overview...</h2>
+        <p class="section-subtitle">Fetching your saved journeys, memories, and photographs.</p>
+      </section>
+
+      <!-- Dashboard Data Error State -->
+      <section id="dashboard-data-error" class="error-state is-hidden" role="alert">
+        <h2 class="error-state-title">Unable to Load Dashboard Data</h2>
+        <p id="dashboard-data-error-message" class="error-state-text">
+          We couldn’t load your journeys and memories right now. Please try again.
+        </p>
+        <div class="empty-state-actions">
+          <button type="button" id="dashboard-retry-data-btn" class="btn btn-primary">Try Again</button>
+        </div>
+      </section>
+
+      <!-- Live Dashboard Data Body (revealed once API calls succeed) -->
+      <div id="dashboard-data-body" class="stack is-hidden" style="gap: clamp(var(--space-5), 2.5vw, var(--space-7));">
+        <!-- 2. Travel Statistics -->
+        <section id="dashboard-stats-section" aria-label="Travel statistics">
+          <div class="stats-grid">
+            <article class="stat-card reveal reveal--up">
+              <span class="stat-label">Total Journeys</span>
+              <strong id="stat-journeys-count" class="stat-value">0</strong>
+              <span id="stat-journeys-caption" class="stat-caption"></span>
+            </article>
+
+            <article class="stat-card reveal reveal--up">
+              <span class="stat-label">Memories Written</span>
+              <strong id="stat-memories-count" class="stat-value">0</strong>
+              <span id="stat-memories-caption" class="stat-caption"></span>
+            </article>
+
+            <article class="stat-card reveal reveal--up">
+              <span class="stat-label">Photographs</span>
+              <strong id="stat-photos-count" class="stat-value">0</strong>
+              <span id="stat-photos-caption" class="stat-caption"></span>
+            </article>
+
+            <article class="stat-card reveal reveal--up">
+              <span class="stat-label">Favourite Keepsakes</span>
+              <strong id="stat-favourites-count" class="stat-value">0</strong>
+              <span id="stat-favourites-caption" class="stat-caption"></span>
+            </article>
+          </div>
+        </section>
+
+        <!-- Scenario A: Unified Onboarding Empty State (when 0 journeys and 0 memories) -->
+        <section id="dashboard-empty-onboarding" class="dashboard-onboarding paper-grain is-hidden" aria-live="polite">
           <div>
-            <span class="section-eyebrow">Recent Albums</span>
-            <h2 class="section-title" id="recent-journeys-heading">Your Recent Journeys</h2>
-          </div>
-          <a href="journeys.html" class="btn btn-secondary btn-sm">View All Journeys</a>
-        </header>
-
-        <div class="grid grid-2">
-          <!-- Journey 1 -->
-          <article class="album-cover reveal reveal--up">
-            <div class="album-cover-media">
-              <img
-                src="../assets/images/journey-mountains.jpg"
-                alt="Misty alpine valley with pine forest and a rustic wooden cabin at dawn in the Dolomites"
-                loading="lazy"
-              >
-              <span class="badge badge--mood album-cover-badge">Peaceful</span>
-            </div>
-            <div class="album-cover-body">
-              <div class="cluster" style="justify-content: space-between;">
-                <span class="tag tag--sage">Dolomites, Italy</span>
-                <span class="album-cover-meta">Oct 12 – 14, 2025</span>
-              </div>
-              <h3 class="album-cover-title">A Weekend in the Mountains</h3>
-              <p class="album-cover-note">“Three quiet mornings above the fog”</p>
-              <div class="journey-card-footer">
-                <span class="journey-photo-count">28 photographs</span>
-                <a href="album.html?id=dolomites" class="btn btn-secondary btn-sm">Open Album</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Journey 2 -->
-          <article class="album-cover reveal reveal--up">
-            <div class="album-cover-media">
-              <img
-                src="../assets/images/journey-streets.jpg"
-                alt="Historic cobblestone alley in Lisbon with warm ochre walls and faded sage shutters"
-                loading="lazy"
-              >
-              <span class="badge badge--mood album-cover-badge">Curious</span>
-            </div>
-            <div class="album-cover-body">
-              <div class="cluster" style="justify-content: space-between;">
-                <span class="tag tag--terracotta">Lisbon, Portugal</span>
-                <span class="album-cover-meta">May 4 – 9, 2025</span>
-              </div>
-              <h3 class="album-cover-title">Wandering Through Old Streets</h3>
-              <p class="album-cover-note">“No map, just following the sun”</p>
-              <div class="journey-card-footer">
-                <span class="journey-photo-count">54 photographs</span>
-                <a href="album.html?id=lisbon" class="btn btn-secondary btn-sm">Open Album</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Journey 3 -->
-          <article class="album-cover reveal reveal--up">
-            <div class="album-cover-media">
-              <img
-                src="../assets/images/journey-sea.jpg"
-                alt="Calm seaside cove in Menorca at sunset with amber reflections and a wooden dock"
-                loading="lazy"
-              >
-              <span class="badge badge--mood album-cover-badge">Nostalgic</span>
-            </div>
-            <div class="album-cover-body">
-              <div class="cluster" style="justify-content: space-between;">
-                <span class="tag tag--sand">Menorca, Spain</span>
-                <span class="album-cover-meta">Aug 19 – 24, 2025</span>
-              </div>
-              <h3 class="album-cover-title">Sunsets by the Sea</h3>
-              <p class="album-cover-note">“Salt air &amp; golden hours”</p>
-              <div class="journey-card-footer">
-                <span class="journey-photo-count">41 photographs</span>
-                <a href="album.html?id=menorca" class="btn btn-secondary btn-sm">Open Album</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Journey 4 -->
-          <article class="album-cover reveal reveal--up">
-            <div class="album-cover-media">
-              <img
-                src="../assets/images/hero-coast.jpg"
-                alt="Sunlit limestone terrace overlooking terracotta rooftops and sea along the Amalfi Coast"
-                loading="lazy"
-              >
-              <span class="badge badge--mood album-cover-badge">Sunlit</span>
-            </div>
-            <div class="album-cover-body">
-              <div class="cluster" style="justify-content: space-between;">
-                <span class="tag tag--sage">Amalfi, Italy</span>
-                <span class="album-cover-meta">Jun 2 – 7, 2025</span>
-              </div>
-              <h3 class="album-cover-title">Morning Trains &amp; Coastal Terraces</h3>
-              <p class="album-cover-note">“Lemons, espresso &amp; sea breeze”</p>
-              <div class="journey-card-footer">
-                <span class="journey-photo-count">36 photographs</span>
-                <a href="album.html?id=amalfi" class="btn btn-secondary btn-sm">Open Album</a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- 5. Recent Memories -->
-      <section aria-labelledby="recent-memories-heading">
-        <header class="section-header section-header--split dashboard-section-header reveal reveal--up">
-          <div>
-            <span class="section-eyebrow">Latest Snapshots</span>
-            <h2 class="section-title" id="recent-memories-heading">Recently Captured</h2>
-          </div>
-          <a href="timeline.html" class="btn btn-ghost btn-sm">Open Timeline</a>
-        </header>
-
-        <div class="memories-grid">
-          <a class="memory-link-card reveal reveal--up" href="memory.html?id=paris-cafe">
-            <figure class="photo-frame photo-frame--polaroid">
-              <div class="photo-frame-media">
-                <img
-                  src="../assets/images/memory-cafe.jpg"
-                  alt="Sidewalk cafe table in Paris with ceramic espresso cup, pastry, and pocket notebook"
-                  loading="lazy"
-                >
-              </div>
-              <figcaption class="photo-frame-caption">First coffee before the street woke up</figcaption>
-              <div class="photo-frame-meta">
-                <span>Paris, France</span>
-                <span>Nov 18, 2025</span>
-              </div>
-            </figure>
-          </a>
-
-          <a class="memory-link-card reveal reveal--up" href="memory.html?id=kyoto-lanterns">
-            <figure class="photo-frame photo-frame--polaroid">
-              <div class="photo-frame-media">
-                <img
-                  src="../assets/images/memory-lanterns.jpg"
-                  alt="Quiet historic riverside lane in Kyoto at twilight with glowing paper lanterns"
-                  loading="lazy"
-                >
-              </div>
-              <figcaption class="photo-frame-caption">Lanterns along the quiet canal</figcaption>
-              <div class="photo-frame-meta">
-                <span>Kyoto, Japan</span>
-                <span>Nov 03, 2025</span>
-              </div>
-            </figure>
-          </a>
-
-          <a class="memory-link-card reveal reveal--up" href="memory.html?id=provence-ride">
-            <figure class="photo-frame photo-frame--polaroid">
-              <div class="photo-frame-media">
-                <img
-                  src="../assets/images/memory-bicycle.jpg"
-                  alt="Vintage bicycle with wicker basket resting against an ivy-covered stone wall in Provence"
-                  loading="lazy"
-                >
-              </div>
-              <figcaption class="photo-frame-caption">Afternoon ride past garden walls</figcaption>
-              <div class="photo-frame-meta">
-                <span>Provence, France</span>
-                <span>Sep 22, 2025</span>
-              </div>
-            </figure>
-          </a>
-
-          <a class="memory-link-card reveal reveal--up" href="memory.html?id=florence-market">
-            <figure class="photo-frame photo-frame--polaroid">
-              <div class="photo-frame-media">
-                <img
-                  src="../assets/images/memory-market.jpg"
-                  alt="Outdoor vintage book and antique postcard stall under warm linen shade in Florence"
-                  loading="lazy"
-                >
-              </div>
-              <figcaption class="photo-frame-caption">Postcards tucked in a paperback</figcaption>
-              <div class="photo-frame-meta">
-                <span>Florence, Italy</span>
-                <span>Sep 09, 2025</span>
-              </div>
-            </figure>
-          </a>
-        </div>
-      </section>
-
-      <!-- 6. Memory to Revisit -->
-      <section aria-labelledby="revisit-heading">
-        <header class="section-header dashboard-section-header reveal reveal--up">
-          <span class="section-eyebrow">From Your Archives</span>
-          <h2 class="section-title" id="revisit-heading">A Memory to Revisit</h2>
-        </header>
-
-        <article class="revisit-card paper-grain reveal reveal--up">
-          <figure class="photo-frame photo-frame--postcard photo-frame--tilted-left revisit-photo">
-            <div class="photo-frame-media">
-              <img
-                src="../assets/images/hero-train.jpg"
-                alt="View from an open vintage wooden train window looking out onto sunlit hills and wildflowers"
-                loading="lazy"
-              >
-            </div>
-            <figcaption class="photo-frame-caption">Window seat, Lake Como to Tirano</figcaption>
-          </figure>
-
-          <div class="revisit-content">
-            <div class="revisit-meta">
-              <span class="tag tag--sage">Lake Como to Tirano, Italy</span>
-              <span class="badge">June 14, 2024</span>
-            </div>
-
-            <p class="revisit-story">
-              The carriage windows rattled softly as we climbed out of the valley. Nobody in our
-              compartment spoke for twenty minutes—we just leaned into the warm cedar wind watching
-              wild poppies blur past the tracks. It remains the quietest hour of that entire summer.
+            <span class="section-eyebrow">Your First Chapter</span>
+            <h2 class="section-title" style="margin-top: var(--space-1);">Begin Your Travel Journal</h2>
+            <p class="section-subtitle" style="margin-top: var(--space-2);">
+              Your desk is ready. Start your first trip album, then fill it with photographs and personal reflections.
             </p>
+          </div>
 
-            <p class="revisit-handnote">
-              “Note to self: always take the slower morning train.”
-            </p>
-
-            <div class="revisit-actions">
-              <a href="memory.html?id=tirano-train" class="btn btn-primary btn-sm">Open Full Story</a>
-              <button
-                type="button"
-                class="btn btn-secondary btn-sm btn-bookmark"
-                data-favourite-toggle
-                aria-pressed="false"
-              >
-                Save to Favourites
-              </button>
+          <div class="onboarding-steps-grid">
+            <div class="onboarding-step-box">
+              <span class="onboarding-step-num">Step 1 · Create a Journey</span>
+              <strong>Name your destination &amp; travel dates</strong>
+              <span class="form-hint">Add a trip title, cover photograph, and opening notes for your album.</span>
+            </div>
+            <div class="onboarding-step-box">
+              <span class="onboarding-step-num">Step 2 · Add Memories &amp; Photos</span>
+              <strong>Collect moments as you wander</strong>
+              <span class="form-hint">Save photographs, captions, moods, tags, and stories inside each journey.</span>
             </div>
           </div>
-        </article>
-      </section>
+
+          <div class="welcome-actions">
+            <a href="create-journey.html" class="btn btn-primary">+ Create New Journey</a>
+            <a href="profile.html" class="btn btn-secondary">Personalize Your Profile</a>
+          </div>
+        </section>
+
+        <!-- 3. Your Recent Journeys -->
+        <section id="recent-journeys-section" class="is-hidden" aria-labelledby="recent-journeys-heading">
+          <header class="section-header section-header--split dashboard-section-header reveal reveal--up">
+            <div>
+              <span class="section-eyebrow">Recent Albums</span>
+              <h2 class="section-title" id="recent-journeys-heading">Your Recent Journeys</h2>
+            </div>
+            <a href="journeys.html" class="btn btn-secondary btn-sm">View All Journeys</a>
+          </header>
+
+          <div id="dashboard-journeys-grid" class="dashboard-journeys-grid"></div>
+        </section>
+
+        <!-- 4. Recent Memories -->
+        <section id="recent-memories-section" class="is-hidden" aria-labelledby="recent-memories-heading">
+          <header class="section-header section-header--split dashboard-section-header reveal reveal--up">
+            <div>
+              <span class="section-eyebrow">Latest Snapshots</span>
+              <h2 class="section-title" id="recent-memories-heading">Recently Captured</h2>
+            </div>
+            <a href="timeline.html" class="btn btn-ghost btn-sm">Open Timeline</a>
+          </header>
+
+          <div id="dashboard-memories-grid" class="memories-grid"></div>
+
+          <!-- Scenario B: Has Journeys, Zero Memories Invitation -->
+          <div id="dashboard-no-memories-invite" class="dashboard-invite-card is-hidden" aria-live="polite">
+            <div class="stack" style="gap: var(--space-1);">
+              <span class="section-eyebrow">Ready for Memories</span>
+              <h3 class="card-title">No memories recorded yet</h3>
+              <p class="form-hint">
+                Your journey albums are waiting—add your first photograph, caption, and reflection.
+              </p>
+            </div>
+            <a id="invite-add-memory-link" href="journeys.html" class="btn btn-primary btn-sm">
+              + Add First Memory
+            </a>
+          </div>
+        </section>
+
+        <!-- 5. A Memory to Revisit (Conditional Archive Spotlight) -->
+        <section id="revisit-section" class="is-hidden" aria-labelledby="revisit-heading">
+          <header class="section-header dashboard-section-header reveal reveal--up">
+            <span class="section-eyebrow">From Your Archives</span>
+            <h2 class="section-title" id="revisit-heading">A Memory to Revisit</h2>
+          </header>
+
+          <div id="revisit-feedback-banner" class="alert is-hidden" role="status" aria-live="polite" style="margin-bottom: var(--space-4);"></div>
+
+          <article class="revisit-card paper-grain reveal reveal--up">
+            <figure class="photo-frame photo-frame--postcard photo-frame--tilted-left revisit-photo">
+              <div class="photo-frame-media">
+                <img id="revisit-photo" alt="Spotlight memory photograph" hidden>
+                <div id="revisit-photo-placeholder" class="dashboard-memory-placeholder">
+                  <span id="revisit-placeholder-title" class="dashboard-placeholder-title"></span>
+                  <span>No photograph uploaded yet</span>
+                </div>
+              </div>
+              <figcaption id="revisit-caption" class="photo-frame-caption"></figcaption>
+            </figure>
+
+            <div class="revisit-content">
+              <div class="revisit-meta">
+                <span id="revisit-location" class="tag tag--sage"></span>
+                <span id="revisit-date" class="badge"></span>
+                <span id="revisit-journey-badge" class="badge"></span>
+              </div>
+
+              <h3 id="revisit-title" class="revisit-title"></h3>
+              <p id="revisit-story" class="revisit-story"></p>
+
+              <div class="revisit-actions">
+                <a id="revisit-story-link" href="timeline.html" class="btn btn-primary btn-sm">
+                  Open Full Story
+                </a>
+                <button
+                  type="button"
+                  id="revisit-fav-btn"
+                  class="btn btn-secondary btn-sm btn-bookmark"
+                  aria-pressed="false"
+                >
+                  Save to Favourites
+                </button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -474,7 +391,7 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
-        <span>Personal Dashboard Preview · Sample journal entries</span>
+        <span>Personal Travel Dashboard · Journal overview</span>
       </div>
     </div>
   </footer>
@@ -503,14 +420,14 @@
         </button>
       </div>
       <div class="modal-body stack">
+        <div id="logout-error-banner" class="alert alert--error is-hidden" role="alert"></div>
         <p>
-          This is a visual preview of the logout entry point. Session sign-out will be connected
-          once authentication is implemented.
+          Are you sure you want to close this session and sign out of Postcards &amp; Pages?
         </p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-modal-close>Stay on Dashboard</button>
-        <a href="index.html" class="btn btn-primary">Return to Home</a>
+        <button type="button" id="confirm-logout-btn" class="btn btn-primary">Sign Out</button>
       </div>
     </div>
   </div>

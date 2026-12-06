@@ -1,21 +1,12 @@
 /* ==========================================================================
-   Postcards & Pages — Profile & Settings Logic (Frontend Demonstration)
+   Postcards & Pages — Profile & Settings Logic
+   Loads real account details from GET /api/auth/me via PostcardsAPI/PostcardsAuth
    ========================================================================== */
 
 (function () {
   'use strict';
 
   const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-  const DEFAULT_AVATAR_SRC = '../assets/images/memory-cafe.jpg';
-
-  const SAMPLE_PROFILE = {
-    fullName: 'Ananya Rao',
-    email: 'ananya.explorer@example.com',
-    bio: 'Collecting sunlit postcards, mountain train rides, and quiet afternoons across every place I visit.',
-    memberSince: 'March 2024',
-    avatarSrc: DEFAULT_AVATAR_SRC,
-    avatarAlt: 'Sample profile avatar showing a cozy travel journal cafe table',
-  };
 
   const DEFAULT_PREFERENCES = {
     dateFormat: 'dmy-long',
@@ -50,14 +41,52 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   }
 
+  function getInitials(fullName, email) {
+    if (window.PostcardsAuth && typeof window.PostcardsAuth.getUserInitials === 'function') {
+      return window.PostcardsAuth.getUserInitials(fullName, email);
+    }
+    const cleanName = String(fullName || '').trim();
+    if (cleanName) return cleanName.slice(0, 2).toUpperCase();
+    const cleanEmail = String(email || '').trim();
+    return cleanEmail ? cleanEmail[0].toUpperCase() : '?';
+  }
+
+  function isSafeAvatarUrl(pathValue, allowBlob = false) {
+    if (window.PostcardsAuth && typeof window.PostcardsAuth.isSafeImageUrl === 'function') {
+      return window.PostcardsAuth.isSafeImageUrl(pathValue, allowBlob);
+    }
+    const clean = String(pathValue || '').trim();
+    if (!clean) return false;
+    if (allowBlob && /^blob:/i.test(clean)) return true;
+    return /^(\/(?!\/)|\.{1,2}\/|https?:\/\/)/i.test(clean);
+  }
+
+  function formatMemberSince(createdAt) {
+    if (!createdAt) return '';
+    const parsed = new Date(createdAt);
+    if (Number.isNaN(parsed.getTime())) return '';
+    const monthYear = parsed.toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
+    return `Member since ${monthYear}`;
+  }
+
   function initProfilePage() {
     initSidebarDrawerSync();
 
-    const profileState = { ...SAMPLE_PROFILE };
+    const profileState = {
+      fullName: '',
+      email: '',
+      bio: '',
+      avatarPath: '',
+      createdAt: '',
+    };
     const prefState = { ...DEFAULT_PREFERENCES };
 
     // Overview elements
     const overviewAvatar = document.getElementById('overview-avatar');
+    const overviewAvatarInitials = document.getElementById('overview-avatar-initials');
     const overviewName = document.getElementById('overview-name');
     const overviewEmail = document.getElementById('overview-email');
     const overviewBio = document.getElementById('overview-bio');
@@ -73,6 +102,7 @@
     const editBioInput = document.getElementById('edit-bio');
     const editAvatarInput = document.getElementById('edit-avatar-input');
     const editAvatarPreview = document.getElementById('edit-avatar-preview');
+    const editAvatarInitials = document.getElementById('edit-avatar-initials');
     const chooseAvatarBtn = document.getElementById('choose-avatar-btn');
     const resetAvatarBtn = document.getElementById('reset-avatar-btn');
     const cancelEditBtn = document.getElementById('cancel-edit-profile-btn');
@@ -96,7 +126,6 @@
     const confirmSignOutBtn = document.getElementById('confirm-demo-signout');
 
     let pendingAvatarObjectUrl = null;
-    let savedAvatarObjectUrl = null;
 
     function revokeUrl(url) {
       if (url && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
@@ -106,7 +135,6 @@
 
     window.addEventListener('beforeunload', () => {
       revokeUrl(pendingAvatarObjectUrl);
-      revokeUrl(savedAvatarObjectUrl);
     });
 
     function setFieldError(input, errorId, message) {
@@ -133,26 +161,77 @@
       bannerEl.className = 'alert is-hidden';
     }
 
+    function renderAvatarSlot(imgEl, initialsEl, avatarUrl, fullName, email, allowBlob = false) {
+      const initials = getInitials(fullName, email);
+      if (initialsEl) {
+        initialsEl.textContent = initials;
+      }
+
+      if (imgEl && isSafeAvatarUrl(avatarUrl, allowBlob)) {
+        if (initialsEl) initialsEl.hidden = true;
+        imgEl.alt = fullName ? `${fullName} profile photograph` : 'Profile photograph';
+        imgEl.onerror = () => {
+          imgEl.hidden = true;
+          imgEl.removeAttribute('src');
+          if (initialsEl) initialsEl.hidden = false;
+        };
+        imgEl.src = avatarUrl;
+        imgEl.hidden = false;
+      } else {
+        if (imgEl) {
+          imgEl.hidden = true;
+          imgEl.removeAttribute('src');
+        }
+        if (initialsEl) {
+          initialsEl.hidden = false;
+        }
+      }
+    }
+
     function renderOverview() {
-      if (overviewName) overviewName.textContent = profileState.fullName;
-      if (overviewEmail) overviewEmail.textContent = profileState.email;
-      if (overviewBio) overviewBio.textContent = profileState.bio;
+      if (overviewName) {
+        overviewName.textContent = profileState.fullName || profileState.email || 'Journal Account';
+      }
+      if (overviewEmail) {
+        overviewEmail.textContent = profileState.email;
+        overviewEmail.hidden = !profileState.email;
+      }
+      if (overviewBio) {
+        overviewBio.textContent = profileState.bio || 'No personal bio added yet.';
+      }
       if (overviewMemberSince) {
-        overviewMemberSince.textContent = `Member since ${profileState.memberSince}`;
+        const memberText = formatMemberSince(profileState.createdAt);
+        overviewMemberSince.textContent = memberText;
+        overviewMemberSince.hidden = !memberText;
       }
-      if (overviewAvatar) {
-        overviewAvatar.src = profileState.avatarSrc;
-        overviewAvatar.alt = `${profileState.fullName} profile photograph`;
-      }
+      renderAvatarSlot(
+        overviewAvatar,
+        overviewAvatarInitials,
+        profileState.avatarPath,
+        profileState.fullName,
+        profileState.email,
+        false
+      );
+    }
+
+    function syncEditFormInputs() {
+      if (editNameInput) editNameInput.value = profileState.fullName;
+      if (editEmailInput) editEmailInput.value = profileState.email;
+      if (editBioInput) editBioInput.value = profileState.bio;
+      renderAvatarSlot(
+        editAvatarPreview,
+        editAvatarInitials,
+        profileState.avatarPath,
+        profileState.fullName,
+        profileState.email,
+        false
+      );
     }
 
     function openEditPanel() {
       if (!editPanel) return;
       hideBanner(profileBanner);
-      if (editNameInput) editNameInput.value = profileState.fullName;
-      if (editEmailInput) editEmailInput.value = profileState.email;
-      if (editBioInput) editBioInput.value = profileState.bio;
-      if (editAvatarPreview) editAvatarPreview.src = profileState.avatarSrc;
+      syncEditFormInputs();
       setFieldError(editNameInput, 'edit-name-error', '');
       setFieldError(editEmailInput, 'edit-email-error', '');
       setFieldError(null, 'edit-avatar-error', '');
@@ -164,9 +243,10 @@
 
     function closeEditPanel(discardPending) {
       if (!editPanel) return;
-      if (discardPending && pendingAvatarObjectUrl) {
+      if (discardPending) {
         revokeUrl(pendingAvatarObjectUrl);
         pendingAvatarObjectUrl = null;
+        syncEditFormInputs();
       }
       if (editAvatarInput) editAvatarInput.value = '';
       editPanel.classList.add('is-hidden');
@@ -211,8 +291,15 @@
             ? URL.createObjectURL(file)
             : '';
 
-        if (editAvatarPreview && pendingAvatarObjectUrl) {
-          editAvatarPreview.src = pendingAvatarObjectUrl;
+        if (pendingAvatarObjectUrl) {
+          renderAvatarSlot(
+            editAvatarPreview,
+            editAvatarInitials,
+            pendingAvatarObjectUrl,
+            profileState.fullName,
+            profileState.email,
+            true
+          );
         }
       });
     }
@@ -222,7 +309,14 @@
         revokeUrl(pendingAvatarObjectUrl);
         pendingAvatarObjectUrl = null;
         if (editAvatarInput) editAvatarInput.value = '';
-        if (editAvatarPreview) editAvatarPreview.src = DEFAULT_AVATAR_SRC;
+        renderAvatarSlot(
+          editAvatarPreview,
+          editAvatarInitials,
+          profileState.avatarPath,
+          profileState.fullName,
+          profileState.email,
+          false
+        );
         setFieldError(null, 'edit-avatar-error', '');
       });
     }
@@ -234,7 +328,6 @@
 
         const nameVal = editNameInput ? editNameInput.value.trim() : '';
         const emailVal = editEmailInput ? editEmailInput.value.trim() : '';
-        const bioVal = editBioInput ? editBioInput.value.trim() : '';
 
         let firstInvalid = null;
 
@@ -257,27 +350,12 @@
           return;
         }
 
-        profileState.fullName = nameVal;
-        profileState.email = emailVal;
-        profileState.bio = bioVal || SAMPLE_PROFILE.bio;
-
-        if (pendingAvatarObjectUrl) {
-          revokeUrl(savedAvatarObjectUrl);
-          savedAvatarObjectUrl = pendingAvatarObjectUrl;
-          pendingAvatarObjectUrl = null;
-          profileState.avatarSrc = savedAvatarObjectUrl;
-        } else if (editAvatarPreview && editAvatarPreview.src.includes('memory-cafe.jpg')) {
-          revokeUrl(savedAvatarObjectUrl);
-          savedAvatarObjectUrl = null;
-          profileState.avatarSrc = DEFAULT_AVATAR_SRC;
-        }
-
+        // Keep overview consistent with saved backend data until a profile-update API exists
         renderOverview();
-        closeEditPanel(false);
         showBanner(
           profileBanner,
-          'success',
-          'Profile preview updated (frontend demonstration only — changes are not saved to a server).'
+          'info',
+          'Profile details were validated, but updates cannot be saved yet because no backend profile-update endpoint is connected. Your saved account details remain unchanged.'
         );
       });
     }
@@ -339,10 +417,10 @@
 
         showBanner(
           prefsBanner,
-          'success',
-          `Preferences applied for preview (${
+          'info',
+          `Preferences preview updated (${
             prefState.defaultView === 'timeline' ? 'Timeline' : 'Grid'
-          } view, ${prefState.memoriesPerPage} memories/page). Saved preferences will persist after backend integration.`
+          } view, ${prefState.memoriesPerPage} memories/page). Backend preference persistence is not connected yet.`
         );
       });
     }
@@ -351,7 +429,7 @@
       resetPrefsBtn.addEventListener('click', () => {
         Object.assign(prefState, DEFAULT_PREFERENCES);
         syncPreferencesUI();
-        showBanner(prefsBanner, 'info', 'Journal preferences restored to defaults.');
+        showBanner(prefsBanner, 'info', 'Journal preferences restored to defaults (preview only).');
       });
     }
 
@@ -439,29 +517,84 @@
         showBanner(
           passwordBanner,
           'info',
-          'Password validation succeeded (frontend demonstration only — real password updates require backend authentication).'
+          'Password validation succeeded (frontend demonstration only — password updates are not connected to the server yet).'
         );
       });
     }
 
     // ------------------------------------------------------------------------
-    // Sign Out Confirmation Modal
+    // Sign Out Confirmation Modal (Real Backend Logout)
     // ------------------------------------------------------------------------
-    if (confirmSignOutBtn) {
+    if (window.PostcardsAuth && typeof window.PostcardsAuth.bindLogoutControl === 'function') {
+      window.PostcardsAuth.bindLogoutControl({
+        confirmButtonId: 'confirm-demo-signout',
+        errorBannerId: 'signout-error-banner',
+        modalOpenSelector: '[data-modal-open="signout-modal"]',
+      });
+    } else if (confirmSignOutBtn) {
       confirmSignOutBtn.addEventListener('click', () => {
-        if (window.PostcardsUI && typeof window.PostcardsUI.closeModal === 'function') {
-          window.PostcardsUI.closeModal(document.getElementById('signout-modal'));
+        const errorBanner = document.getElementById('signout-error-banner');
+        if (errorBanner) {
+          errorBanner.textContent = 'Sign-out helper could not be loaded. Please refresh and try again.';
+          errorBanner.className = 'alert alert--error';
         }
-        showBanner(
-          passwordBanner,
-          'info',
-          'Sign-out preview confirmed. Session termination will be wired to Express sessions during backend integration.'
-        );
       });
     }
 
-    renderOverview();
+    function applyAuthenticatedSession(session) {
+      const safeUser = session && session.user && typeof session.user === 'object' ? session.user : {};
+      const safePrefs =
+        session && session.preferences && typeof session.preferences === 'object'
+          ? session.preferences
+          : null;
+
+      profileState.fullName = String(safeUser.fullName ?? safeUser.full_name ?? '').trim();
+      profileState.email = String(safeUser.email ?? '').trim();
+      profileState.bio = String(safeUser.bio ?? '').trim();
+      profileState.avatarPath = String(safeUser.avatarPath ?? safeUser.avatar_path ?? '').trim();
+      profileState.createdAt = safeUser.createdAt ?? safeUser.created_at ?? '';
+
+      if (safePrefs) {
+        if (safePrefs.dateFormat && DATE_PREVIEW_MAP[safePrefs.dateFormat]) {
+          prefState.dateFormat = safePrefs.dateFormat;
+        }
+        if (safePrefs.defaultView === 'grid' || safePrefs.defaultView === 'timeline') {
+          prefState.defaultView = safePrefs.defaultView;
+        }
+        if (safePrefs.memoriesPerPage !== undefined && safePrefs.memoriesPerPage !== null) {
+          prefState.memoriesPerPage = String(safePrefs.memoriesPerPage);
+        }
+        if (typeof safePrefs.showLocation === 'boolean') {
+          prefState.showLocation = safePrefs.showLocation;
+        }
+      }
+
+      renderOverview();
+      syncEditFormInputs();
+      syncPreferencesUI();
+    }
+
     syncPreferencesUI();
+
+    if (window.PostcardsAuth && typeof window.PostcardsAuth.onAuthenticated === 'function') {
+      window.PostcardsAuth.onAuthenticated(applyAuthenticatedSession);
+    } else if (window.PostcardsAPI && typeof window.PostcardsAPI.getCurrentUser === 'function') {
+      window.PostcardsAPI.getCurrentUser()
+        .then((session) => {
+          if (!session || !session.authenticated || !session.user) {
+            window.location.href = 'login.html';
+            return;
+          }
+          applyAuthenticatedSession(session);
+        })
+        .catch((error) => {
+          showBanner(
+            profileBanner,
+            'error',
+            (error && error.message) || 'Unable to load your account details right now.'
+          );
+        });
+    }
   }
 
   if (document.readyState === 'loading') {

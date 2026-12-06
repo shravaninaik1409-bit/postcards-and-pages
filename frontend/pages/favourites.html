@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="../css/favourites.css">
 
   <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/auth-guard.js" defer></script>
   <script src="../js/favourites.js" defer></script>
 </head>
 <body class="dashboard-page">
@@ -57,9 +59,41 @@
   </header>
 
   <!-- ========================================================================
+       Session Verification & Connection Fallback Gate
+       ======================================================================== -->
+  <section
+    class="container dashboard-auth-gate"
+    id="dashboard-auth-gate"
+    aria-live="polite"
+    aria-label="Journal session status"
+  >
+    <div class="dashboard-auth-card paper-grain" id="dashboard-auth-loading">
+      <span class="section-eyebrow">Opening Journal</span>
+      <h1 class="section-title">Checking your session...</h1>
+      <p class="welcome-subtitle">
+        Confirming your credentials before opening your saved favourites.
+      </p>
+    </div>
+
+    <div class="dashboard-auth-card error-state" id="dashboard-auth-error" hidden>
+      <span class="section-eyebrow">Connection Issue</span>
+      <h1 class="error-state-title">Unable to Connect to Server</h1>
+      <p class="error-state-text" id="dashboard-auth-error-message">
+        Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.
+      </p>
+      <div class="error-state-actions">
+        <button type="button" id="dashboard-retry-auth-btn" class="btn btn-primary">
+          Try Again
+        </button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        Workspace Shell
        ======================================================================== -->
-  <div class="container dashboard-shell">
+  <div class="container dashboard-shell" id="dashboard-shell" hidden>
     <!-- Consistent Dashboard Sidebar -->
     <nav
       class="journal-sidebar paper-grain"
@@ -141,7 +175,7 @@
       <!-- 2. Search, Filters & Sort Toolbar -->
       <section
         id="favourites-toolbar"
-        class="favourites-toolbar paper-surface paper-grain reveal reveal--up"
+        class="favourites-toolbar paper-surface paper-grain reveal reveal--up is-hidden"
         aria-label="Filter and sort favourite memories"
       >
         <div class="favourites-controls-row">
@@ -191,7 +225,25 @@
 
       <!-- 3. Favourite Memories Scrapbook Gallery -->
       <section aria-label="Favourite memories gallery">
-        <div id="favourites-grid" class="favourites-grid"></div>
+        <!-- Loading State -->
+        <div id="favourites-loading-state" class="paper-surface paper-grain favourites-state-card" aria-live="polite">
+          <span class="section-eyebrow">Opening Keepsakes</span>
+          <h2 class="section-title">Loading your favourites...</h2>
+          <p class="section-subtitle">Gathering the travel moments you saved to revisit.</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="favourites-error-state" class="error-state is-hidden" role="alert">
+          <h2 class="error-state-title">Unable to Load Favourites</h2>
+          <p id="favourites-error-message" class="error-state-text">
+            Something went wrong while loading your favourite memories. Please try again.
+          </p>
+          <div class="empty-state-actions">
+            <button type="button" id="favourites-retry-btn" class="btn btn-primary">Try Again</button>
+          </div>
+        </div>
+
+        <div id="favourites-grid" class="favourites-grid is-hidden"></div>
 
         <!-- Empty Search / Filter State -->
         <div id="favourites-empty-search" class="empty-state is-hidden" aria-live="polite">
@@ -207,15 +259,16 @@
           </div>
         </div>
 
-        <!-- Empty State When All Favourites Are Removed -->
+        <!-- Empty State When No Favourites Exist -->
         <div id="favourites-empty-all" class="empty-state is-hidden" aria-live="polite">
           <div class="empty-state-mark" aria-hidden="true"></div>
           <h2 class="empty-state-title">No favourite memories saved yet.</h2>
           <p class="empty-state-text">
-            Revisit your travel albums and mark the moments you want to keep closest here.
+            Revisit your timeline or travel albums and mark the moments you want to keep closest here.
           </p>
           <div class="empty-state-actions">
-            <a href="journeys.html" class="btn btn-primary">Explore My Journeys</a>
+            <a href="timeline.html" class="btn btn-primary">Explore Timeline</a>
+            <a href="journeys.html" class="btn btn-secondary">Explore My Journeys</a>
           </div>
         </div>
       </section>
@@ -258,7 +311,7 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 Postcards &amp; Pages. All rights reserved.</span>
-        <span>Saved Moments · Sample favourites</span>
+        <span>Saved Moments · Personal travel keepsakes</span>
       </div>
     </div>
   </footer>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Create your Postcards & Pages journal account to organize trips into albums, preserve stories, and keep favourite travel memories."
+  >
+  <title>Begin Your Story — Postcards &amp; Pages</title>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <!-- Register Page Layout -->
+  <link rel="stylesheet" href="../css/register.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/register.js" defer></script>
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main-content">Skip to registration form</a>
+
+  <main id="main-content" class="auth-shell">
+    <!-- Left Column: Brand & Clean Registration Form -->
+    <section class="auth-form-pane" aria-labelledby="register-heading">
+      <a class="auth-brand" href="index.html" aria-label="Postcards & Pages home">
+        <span class="auth-brand-dot" aria-hidden="true"></span>
+        <span class="auth-brand-name">Postcards &amp; Pages</span>
+      </a>
+
+      <div class="auth-form-wrap">
+        <header class="auth-header">
+          <h1 id="register-heading" class="auth-title">Begin Your Story</h1>
+          <p class="auth-subtitle">
+            Every journey deserves a quiet place to be remembered.
+          </p>
+        </header>
+
+        <form id="register-form" class="auth-form" novalidate>
+          <div id="register-status-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+
+          <!-- Full Name -->
+          <div class="form-group">
+            <label class="form-label" for="register-name">Full Name</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <input
+                type="text"
+                id="register-name"
+                name="fullName"
+                class="form-control form-control--with-icon"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                required
+                aria-describedby="register-name-error"
+              >
+            </div>
+            <span id="register-name-error" class="form-error is-hidden"></span>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label class="form-label" for="register-email">Email</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <polyline points="3 7 12 13 21 7"></polyline>
+              </svg>
+              <input
+                type="email"
+                id="register-email"
+                name="email"
+                class="form-control form-control--with-icon"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+                aria-describedby="register-email-error"
+              >
+            </div>
+            <span id="register-email-error" class="form-error is-hidden"></span>
+          </div>
+
+          <!-- Password & Requirements -->
+          <div class="form-group">
+            <label class="form-label" for="register-password">Password</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+              <input
+                type="password"
+                id="register-password"
+                name="password"
+                class="form-control form-control--with-icon form-control--password"
+                placeholder="Create a password"
+                autocomplete="new-password"
+                required
+                aria-describedby="register-password-error password-requirements"
+              >
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-toggle-password="register-password"
+                aria-pressed="false"
+                aria-label="Toggle password visibility"
+              >
+                Show
+              </button>
+            </div>
+            <span id="register-password-error" class="form-error is-hidden"></span>
+
+            <!-- Strength Feedback & Requirements -->
+            <div class="password-strength-box" id="password-requirements">
+              <div class="strength-header">
+                <span class="strength-label-title">Password strength</span>
+                <span id="strength-label" class="strength-label-value">Enter a password</span>
+              </div>
+              <div class="strength-meter-track" aria-hidden="true">
+                <span class="strength-bar" data-strength-bar></span>
+                <span class="strength-bar" data-strength-bar></span>
+                <span class="strength-bar" data-strength-bar></span>
+                <span class="strength-bar" data-strength-bar></span>
+              </div>
+              <ul class="password-rules-list">
+                <li id="rule-length" class="password-rule">8+ characters</li>
+                <li id="rule-upper" class="password-rule">Uppercase letter</li>
+                <li id="rule-lower" class="password-rule">Lowercase letter</li>
+                <li id="rule-number" class="password-rule">At least 1 number</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label class="form-label" for="register-confirm-password">Confirm Password</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+              <input
+                type="password"
+                id="register-confirm-password"
+                name="confirmPassword"
+                class="form-control form-control--with-icon form-control--password"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+                aria-describedby="register-confirm-error"
+              >
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-toggle-password="register-confirm-password"
+                aria-pressed="false"
+                aria-label="Toggle confirm password visibility"
+              >
+                Show
+              </button>
+            </div>
+            <span id="register-confirm-error" class="form-error is-hidden"></span>
+          </div>
+
+          <!-- Terms & Privacy Acknowledgement -->
+          <div class="form-group">
+            <label class="form-check terms-check-row">
+              <input type="checkbox" id="register-terms" name="terms" required aria-describedby="register-terms-error">
+              <span>I understand that Postcards &amp; Pages keeps my journal entries private and agree to the Terms &amp; Privacy notice.</span>
+            </label>
+            <span id="register-terms-error" class="form-error is-hidden"></span>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" id="register-submit-btn" class="btn btn-primary btn-lg auth-submit-btn">
+            Create Account
+          </button>
+        </form>
+
+        <hr class="auth-divider">
+
+        <p class="auth-switch-text">
+          Already have an account? <a href="login.html">Sign in</a>
+        </p>
+      </div>
+
+      <p class="auth-footer-note">
+        <a href="index.html">&larr; Return to Postcards &amp; Pages</a>
+      </p>
+    </section>
+
+    <!-- Right Column: Travel Scene -->
+    <aside class="auth-visual-pane" aria-label="Travel train window scenery">
+      <img
+        src="../assets/images/hero-train.jpg"
+        alt="View from an open vintage wooden train window looking across sunlit rolling hills and wildflowers"
+        class="auth-visual-img"
+      >
+      <span class="auth-visual-caption">“Your first chapter starts with a single page.”</span>
+    </aside>
+  </main>
+</body>
+</html>

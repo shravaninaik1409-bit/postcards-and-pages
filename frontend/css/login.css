@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Postcards & Pages — Authentication Split-Screen Styles (Login Base)
+   Inspired by warm editorial split-screen canvas fading into travel scenery
+   Reuses variables.css, base.css, components.css, and responsive.css
+   ========================================================================== */
+
+.auth-page {
+  min-height: 100vh;
+  background-color: var(--bg-page);
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(420px, 0.92fr) minmax(0, 1.08fr);
+  min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   1. Left Pane: Brand + Clean Editorial Form
+   -------------------------------------------------------------------------- */
+.auth-form-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(var(--space-6), 3.5vw, var(--space-10)) clamp(var(--space-6), 5vw, var(--space-16));
+  background-color: var(--bg-page);
+  z-index: 2;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  text-decoration: none;
+  color: var(--color-forest);
+}
+
+.auth-brand-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--color-terracotta);
+  flex-shrink: 0;
+}
+
+.auth-brand-name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+}
+
+.auth-form-wrap {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+  padding-block: var(--space-8);
+}
+
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.auth-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 2.65rem);
+  line-height: 1.12;
+  color: var(--color-forest);
+}
+
+.auth-subtitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Subtle leading field icon spacing & password toggle */
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-icon {
+  position: absolute;
+  left: 0.85rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-subtle);
+  pointer-events: none;
+}
+
+.auth-input-wrap .form-control--with-icon {
+  padding-left: 2.45rem;
+}
+
+.auth-input-wrap .form-control--password {
+  padding-right: 4.5rem;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: var(--space-2);
+  padding: 0.28rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-forest);
+  transition: background-color var(--duration-fast) var(--ease-smooth),
+    border-color var(--duration-fast) var(--ease-smooth);
+}
+
+.password-toggle-btn:hover {
+  background-color: var(--color-sand-soft);
+  border-color: var(--color-forest);
+}
+
+.auth-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.auth-inline-link {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--border-strong);
+}
+
+.auth-inline-link:hover {
+  color: var(--color-terracotta-deep);
+  text-decoration-color: var(--color-terracotta);
+}
+
+.auth-submit-btn {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.auth-divider {
+  height: 1px;
+  margin-block: var(--space-6) var(--space-4);
+  border: 0;
+  background-color: var(--border-subtle);
+}
+
+.auth-switch-text {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.auth-switch-text a {
+  font-weight: 600;
+  color: var(--color-forest);
+  text-decoration: none;
+}
+
+.auth-switch-text a:hover {
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+}
+
+.auth-footer-note {
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.auth-footer-note a {
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. Right Pane: Travel Scene Melting Softly Into Warm Ivory
+   -------------------------------------------------------------------------- */
+.auth-visual-pane {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  background-color: var(--color-ivory-muted);
+}
+
+.auth-visual-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Seamless Warm Ivory dissolve along left edge (matching reference layout) */
+.auth-visual-pane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    var(--color-ivory) 0%,
+    rgba(245, 240, 231, 0.84) 14%,
+    rgba(245, 240, 231, 0.35) 32%,
+    rgba(245, 240, 231, 0) 56%
+  );
+}
+
+.auth-visual-caption {
+  position: absolute;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 2;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: rgba(250, 247, 241, 0.88);
+  border: 1px solid var(--border-warm);
+  font-family: var(--font-hand);
+  font-size: var(--text-hand-md);
+  color: var(--color-forest);
+  box-shadow: var(--shadow-xs);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Responsive Layout (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .auth-shell {
+    grid-template-columns: minmax(360px, 1fr) minmax(0, 0.85fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 210px 1fr;
+  }
+
+  .auth-visual-pane {
+    order: -1;
+    min-height: 210px;
+  }
+
+  .auth-visual-pane::before {
+    background: linear-gradient(
+      to top,
+      var(--color-ivory) 0%,
+      rgba(245, 240, 231, 0.55) 45%,
+      rgba(245, 240, 231, 0) 100%
+    );
+  }
+
+  .auth-visual-caption {
+    right: var(--space-4);
+    bottom: var(--space-4);
+    font-size: var(--text-hand-sm);
+  }
+
+  .auth-form-pane {
+    padding: var(--space-5) var(--container-gutter) var(--space-8);
+  }
+
+  .auth-form-wrap {
+    padding-block: var(--space-4);
+  }
+}
