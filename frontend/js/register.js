@@ -25,11 +25,16 @@
   });
 
   function getGoogleAuthUrl() {
-    const apiBase =
-      window.PostcardsAPI && window.PostcardsAPI.API_BASE_URL
-        ? String(window.PostcardsAPI.API_BASE_URL).replace(/\/+$/, '')
-        : 'http://localhost:5000/api';
-    return `${apiBase}/auth/google`;
+    if (window.PostcardsAPI && window.PostcardsAPI.API_BASE_URL) {
+      const apiBase = String(window.PostcardsAPI.API_BASE_URL).replace(/\/+$/, '');
+      return `${apiBase}/auth/google`;
+    }
+    const host =
+      window.location && typeof window.location.hostname === 'string'
+        ? window.location.hostname.toLowerCase()
+        : '';
+    const isLocal = !host || host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+    return `${isLocal ? 'http://localhost:5000/api' : '/api'}/auth/google`;
   }
 
   function consumeGoogleErrorFromQuery() {
@@ -434,7 +439,7 @@
         if (hasUserInteracted || isSubmitting || hasInitialNotice) return;
         const message =
           (error && error.message) ||
-          'Unable to reach the authentication server. Please verify the backend is running on http://localhost:5000.';
+          'Unable to reach the authentication server right now. Please check your connection and try again.';
         showStatusBanner(statusBanner, 'error', message);
       });
     }

@@ -58,11 +58,21 @@ function formatExpiryLabel(ttlMinutes) {
   return `${mins} minutes`;
 }
 
-function buildVerificationUrl(rawToken, env = process.env) {
+function resolveFrontendPagesBase(env = process.env) {
   const baseRaw = String((env && env.FRONTEND_BASE_URL) || DEFAULT_FRONTEND_BASE_URL).trim();
   const base = baseRaw.replace(/\/+$/, '');
+  const rawPagesPath = env && typeof env.FRONTEND_PAGES_PATH === 'string' ? env.FRONTEND_PAGES_PATH.trim() : '';
+  if (rawPagesPath) {
+    const cleanedPath = rawPagesPath.replace(/^\/+|\/+$/g, '');
+    return cleanedPath ? `${base}/${cleanedPath}` : base;
+  }
   const prefix = base.endsWith('/frontend') ? '' : '/frontend';
-  return `${base}${prefix}/pages/verify-email.html?token=${encodeURIComponent(String(rawToken || ''))}`;
+  return `${base}${prefix}/pages`;
+}
+
+function buildVerificationUrl(rawToken, env = process.env) {
+  const pagesBase = resolveFrontendPagesBase(env);
+  return `${pagesBase}/verify-email.html?token=${encodeURIComponent(String(rawToken || ''))}`;
 }
 
 function buildVerificationEmailContent({ fullName, verificationUrl, ttlMinutes }) {

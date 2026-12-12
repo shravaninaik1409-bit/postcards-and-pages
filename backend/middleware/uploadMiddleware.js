@@ -1,14 +1,23 @@
 const crypto = require('crypto');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const multer = require('multer');
+const defaultMediaStorageService = require('../services/mediaStorageService');
 
-const UPLOADS_ROOT = path.resolve(__dirname, '..', 'uploads');
+const {
+  UPLOADS_ROOT,
+  resolveSafeUploadDiskPath,
+  safeUnlinkTempFiles,
+} = defaultMediaStorageService;
+
 const MEMORIES_UPLOAD_DIR = path.join(UPLOADS_ROOT, 'memories');
 const JOURNEYS_UPLOAD_DIR = path.join(UPLOADS_ROOT, 'journeys');
+const TEMP_UPLOAD_STAGING_DIR = path.join(os.tmpdir(), 'postcards-pages-uploads');
 
 const MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB per photograph
 const MAX_MEMORY_PHOTOS = 10;
+const MAX_MULTIPART_PARTS = 30;
 
 const ALLOWED_MIME_TYPES = Object.freeze({
   'image/jpeg': '.jpg',
@@ -23,9 +32,10 @@ function ensureUploadDir(dirPath) {
   fs.mkdirSync(dirPath, { recursive: true });
 }
 
-// Ensure upload directories exist on startup
-ensureUploadDir(MEMORIES_UPLOAD_DIR);
-ensureUploadDir(JOURNEYS_UPLOAD_DIR);
+if (defaultMediaStorageService.getDriver() === 'local') {
+  ensureUploadDir(MEMORIES_UPLOAD_DIR);
+  ensureUploadDir(JOURNEYS_UPLOAD_DIR);
+}
 
 function createUploadValidationError(message, code = 'INVALID_FILE_TYPE') {
   const error = new Error(message);
@@ -43,10 +53,12 @@ function generateStoredFilename(mimeType) {
   return `${uniqueId}${ext}`;
 }
 
-function createImageDiskStorage(targetDir) {
+function createImageDiskStorage(resolveTargetDir) {
   return multer.diskStorage({
     destination(_req, _file, cb) {
       try {
+        const targetDir =
+          typeof resolveTargetDir === 'function' ? resolveTargetDir() : resolveTargetDir;
         ensureUploadDir(targetDir);
         cb(null, targetDir);
       } catch (err) {
@@ -66,9 +78,6 @@ function createImageDiskStorage(targetDir) {
     },
   });
 }
-
-const memoryStorage = createImageDiskStorage(MEMORIES_UPLOAD_DIR);
-const journeyCoverStorage = createImageDiskStorage(JOURNEYS_UPLOAD_DIR);
 
 function imageFileFilter(_req, file, cb) {
   const normalizedMime = String(file.mimetype || '').trim().toLowerCase();
@@ -92,40 +101,8 @@ function imageFileFilter(_req, file, cb) {
   return cb(null, true);
 }
 
-const memoryUpload = multer({
-  storage: memoryStorage,
-  limits: {
-    fileSize: MAX_FILE_SIZE_BYTES,
-    files: MAX_MEMORY_PHOTOS,
-  },
-  fileFilter: imageFileFilter,
-});
-
-const rawUploadMemoryPhotos = memoryUpload.array('photos', MAX_MEMORY_PHOTOS);
-
-const journeyCoverUpload = multer({
-  storage: journeyCoverStorage,
-  limits: {
-    fileSize: MAX_FILE_SIZE_BYTES,
-    files: 1,
-  },
-  fileFilter: imageFileFilter,
-});
-
-const rawUploadJourneyCover = journeyCoverUpload.single('coverImage');
-
 async function safeUnlinkUploadedFiles(files) {
-  if (!Array.isArray(files) || files.length === 0) return;
-  await Promise.all(
-    files.map(async (file) => {
-      if (!file || !file.path) return;
-      try {
-        await fs.promises.unlink(file.path);
-      } catch (_err) {
-        // Ignore cleanup errors for missing or already-removed files
-      }
-    })
-  );
+  return safeUnlinkTempFiles(files);
 }
 
 function formatUploadError(err, options = {}) {
@@ -176,50 +153,107 @@ function formatUploadError(err, options = {}) {
   };
 }
 
-/**
- * Express middleware handling up to 10 memory photographs under field "photos".
- * Cleans up any partially written files and returns structured JSON on upload errors.
- */
-function uploadMemoryPhotos(req, res, next) {
-  rawUploadMemoryPhotos(req, res, async (err) => {
-    if (!err) {
-      return next();
-    }
+function createUploadMiddleware({ storageService = defaultMediaStorageService } = {}) {
+  const resolveDirForCategory = (categoryDir) => () =>
+    storageService.getDriver() === 'cloudinary' ? TEMP_UPLOAD_STAGING_DIR : categoryDir;
 
-    await safeUnlinkUploadedFiles(req.files);
-    const formatted = formatUploadError(err, {
-      fieldHint: 'photos',
-      maxFiles: MAX_MEMORY_PHOTOS,
-    });
-    return res.status(formatted.status).json({
-      status: 'error',
-      message: formatted.message,
-    });
+  const memoryUpload = multer({
+    storage: createImageDiskStorage(resolveDirForCategory(MEMORIES_UPLOAD_DIR)),
+    limits: {
+      fileSize: MAX_FILE_SIZE_BYTES,
+      files: MAX_MEMORY_PHOTOS,
+      parts: MAX_MULTIPART_PARTS,
+    },
+    fileFilter: imageFileFilter,
   });
+
+  const rawUploadMemoryPhotos = memoryUpload.array('photos', MAX_MEMORY_PHOTOS);
+
+  const journeyCoverUpload = multer({
+    storage: createImageDiskStorage(resolveDirForCategory(JOURNEYS_UPLOAD_DIR)),
+    limits: {
+      fileSize: MAX_FILE_SIZE_BYTES,
+      files: 1,
+      parts: MAX_MULTIPART_PARTS,
+    },
+    fileFilter: imageFileFilter,
+  });
+
+  const rawUploadJourneyCover = journeyCoverUpload.single('coverImage');
+
+  function ensureDriverConfigured(res) {
+    try {
+      const driver = storageService.getDriver();
+      if (driver === 'cloudinary') {
+        storageService.getCloudinaryConfig();
+      }
+      return true;
+    } catch (err) {
+      const status = err && Number.isInteger(err.status) ? err.status : 500;
+      res.status(status).json({
+        status: 'error',
+        message: 'Photograph storage is not available right now.',
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Express middleware handling up to 10 memory photographs under field "photos".
+   * Cleans up any partially written files and returns structured JSON on upload errors.
+   */
+  function uploadMemoryPhotos(req, res, next) {
+    if (!ensureDriverConfigured(res)) return undefined;
+
+    return rawUploadMemoryPhotos(req, res, async (err) => {
+      if (!err) {
+        return next();
+      }
+
+      await safeUnlinkUploadedFiles(req.files);
+      const formatted = formatUploadError(err, {
+        fieldHint: 'photos',
+        maxFiles: MAX_MEMORY_PHOTOS,
+      });
+      return res.status(formatted.status).json({
+        status: 'error',
+        message: formatted.message,
+      });
+    });
+  }
+
+  /**
+   * Express middleware handling a single journey cover image under field "coverImage".
+   * Cleans up any partially written file and returns structured JSON on upload errors.
+   */
+  function uploadJourneyCover(req, res, next) {
+    if (!ensureDriverConfigured(res)) return undefined;
+
+    return rawUploadJourneyCover(req, res, async (err) => {
+      if (!err) {
+        return next();
+      }
+
+      const uploadedList = req.file ? [req.file] : req.files;
+      await safeUnlinkUploadedFiles(uploadedList);
+      const formatted = formatUploadError(err, {
+        fieldHint: 'coverImage',
+        maxFiles: 1,
+      });
+      return res.status(formatted.status).json({
+        status: 'error',
+        message: formatted.message,
+      });
+    });
+  }
+
+  return {
+    uploadMemoryPhotos,
+    uploadJourneyCover,
+  };
 }
 
-/**
- * Express middleware handling a single journey cover image under field "coverImage".
- * Cleans up any partially written file and returns structured JSON on upload errors.
- */
-function uploadJourneyCover(req, res, next) {
-  rawUploadJourneyCover(req, res, async (err) => {
-    if (!err) {
-      return next();
-    }
-
-    const uploadedList = req.file ? [req.file] : req.files;
-    await safeUnlinkUploadedFiles(uploadedList);
-    const formatted = formatUploadError(err, {
-      fieldHint: 'coverImage',
-      maxFiles: 1,
-    });
-    return res.status(formatted.status).json({
-      status: 'error',
-      message: formatted.message,
-    });
-  });
-}
+const defaultUploadMiddleware = createUploadMiddleware();
 
 function toMemoryPublicPath(filename) {
   return `/uploads/memories/${path.basename(String(filename || ''))}`;
@@ -229,45 +263,21 @@ function toJourneyCoverPublicPath(filename) {
   return `/uploads/journeys/${path.basename(String(filename || ''))}`;
 }
 
-function resolveSafeUploadDiskPath(publicPath) {
-  if (typeof publicPath !== 'string') return null;
-  const trimmed = publicPath.trim().replace(/\\/g, '/');
-  if (!trimmed) return null;
-
-  const relative = trimmed.startsWith('/uploads/')
-    ? trimmed.slice('/uploads/'.length)
-    : trimmed.startsWith('uploads/')
-      ? trimmed.slice('uploads/'.length)
-      : null;
-
-  if (!relative || relative.includes('\0')) return null;
-
-  const resolved = path.resolve(UPLOADS_ROOT, relative);
-  if (!resolved.startsWith(`${UPLOADS_ROOT}${path.sep}`)) {
-    return null;
-  }
-  return resolved;
-}
-
-async function safeUnlinkPublicUpload(publicPath) {
-  const diskPath = resolveSafeUploadDiskPath(publicPath);
-  if (!diskPath) return;
-  try {
-    await fs.promises.unlink(diskPath);
-  } catch (_err) {
-    // Ignore missing or already-removed files
-  }
+async function safeUnlinkPublicUpload(publicPath, options = {}) {
+  return defaultMediaStorageService.deleteByPublicPath(publicPath, options);
 }
 
 module.exports = {
   UPLOADS_ROOT,
   MEMORIES_UPLOAD_DIR,
   JOURNEYS_UPLOAD_DIR,
+  TEMP_UPLOAD_STAGING_DIR,
   MAX_FILE_SIZE_BYTES,
   MAX_MEMORY_PHOTOS,
   ALLOWED_MIME_TYPES,
-  uploadMemoryPhotos,
-  uploadJourneyCover,
+  createUploadMiddleware,
+  uploadMemoryPhotos: defaultUploadMiddleware.uploadMemoryPhotos,
+  uploadJourneyCover: defaultUploadMiddleware.uploadJourneyCover,
   safeUnlinkUploadedFiles,
   safeUnlinkPublicUpload,
   resolveSafeUploadDiskPath,

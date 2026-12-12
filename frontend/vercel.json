@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/pages/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/frontend/pages/:path*",
+      "destination": "/pages/:path*",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://REPLACE_WITH_YOUR_RAILWAY_BACKEND_URL.up.railway.app/api/:path*"
+    }
+  ]
+}

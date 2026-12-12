@@ -6,6 +6,8 @@ function createJsonLimiter({ windowMs, max, message }) {
     max,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    // Relies on Express `trust proxy` (configured via TRUST_PROXY in server.js)
+    // so req.ip reflects the real client IP behind reverse proxies.
     handler(_req, res) {
       return res.status(429).json({
         status: 'error',

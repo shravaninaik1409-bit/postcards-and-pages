@@ -122,7 +122,7 @@
       if (errorMessageEl) {
         errorMessageEl.textContent =
           message ||
-          'Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.';
+          'Unable to reach the server right now. Please check your connection and try again.';
       }
     }
 
@@ -171,7 +171,7 @@
         cachedSession = null;
         showConnectionError(
           (error && error.message) ||
-            'Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.'
+            'Unable to reach the server right now. Please check your connection and try again.'
         );
       } finally {
         isCheckingAuth = false;

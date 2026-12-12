@@ -6,11 +6,47 @@
 (function (global) {
   'use strict';
 
-  const API_BASE_URL = 'http://localhost:5000/api';
-  const API_ORIGIN =
-    typeof URL === 'function'
-      ? new URL(API_BASE_URL).origin
-      : API_BASE_URL.replace(/\/api\/?$/, '');
+  function isLocalRuntimeHost() {
+    const loc = global.location;
+    const origin = loc && typeof loc.origin === 'string' ? loc.origin : '';
+    let hostname = loc && typeof loc.hostname === 'string' ? loc.hostname.toLowerCase() : '';
+    if (!hostname && origin) {
+      try {
+        hostname = new URL(origin).hostname.toLowerCase();
+      } catch (_err) {
+        hostname = '';
+      }
+    }
+    return !hostname || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+  }
+
+  function resolveApiBaseUrl() {
+    if (
+      typeof global.POSTCARDS_API_BASE_URL === 'string' &&
+      global.POSTCARDS_API_BASE_URL.trim()
+    ) {
+      return global.POSTCARDS_API_BASE_URL.trim().replace(/\/+$/, '');
+    }
+    return isLocalRuntimeHost() ? 'http://localhost:5000/api' : '/api';
+  }
+
+  function resolveApiOrigin(apiBaseUrl) {
+    if (/^https?:\/\//i.test(apiBaseUrl)) {
+      return typeof URL === 'function'
+        ? new URL(apiBaseUrl).origin
+        : apiBaseUrl.replace(/\/api\/?$/, '');
+    }
+    const locOrigin =
+      global.location &&
+      typeof global.location.origin === 'string' &&
+      global.location.origin !== 'null'
+        ? global.location.origin.replace(/\/+$/, '')
+        : '';
+    return locOrigin;
+  }
+
+  const API_BASE_URL = resolveApiBaseUrl();
+  const API_ORIGIN = resolveApiOrigin(API_BASE_URL);
 
   function buildUrl(endpoint) {
     const cleanEndpoint = String(endpoint || '').trim();
@@ -101,7 +137,7 @@
       response = await fetch(url, fetchOptions);
     } catch (_networkErr) {
       throw createApiError(
-        'Unable to reach the server. Please verify the backend is running on http://localhost:5000 and try again.',
+        'Unable to reach the server right now. Please check your connection and try again.',
         { status: 0, isNetworkError: true }
       );
     }

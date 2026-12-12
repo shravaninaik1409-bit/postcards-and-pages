@@ -1,16 +1,14 @@
 const { pool } = require('../config/db');
+const defaultMediaStorageService = require('../services/mediaStorageService');
 const {
   parsePositiveIntId,
   validateJourneyPayload,
   parseListQuery,
   escapeLikePattern,
 } = require('../utils/journeyValidation');
+const { safeUnlinkUploadedFiles } = require('../middleware/uploadMiddleware');
 const {
-  safeUnlinkUploadedFiles,
-  toJourneyCoverPublicPath,
-} = require('../middleware/uploadMiddleware');
-const {
-  cleanupUnreferencedFiles,
+  createMemoriesController,
   fetchMemoriesForJourney,
 } = require('./memoriesController');
 
@@ -70,6 +68,16 @@ function formatJourney(row) {
     updatedAt: row.updated_at,
   };
 }
+
+function createJourneysController({
+  mediaStorage = defaultMediaStorageService,
+  dbPool = pool,
+  cleanupFiles,
+} = {}) {
+  const activeCleanupFiles =
+    typeof cleanupFiles === 'function'
+      ? cleanupFiles
+      : createMemoriesController({ mediaStorage, dbPool }).cleanupUnreferencedFiles;
 
 async function fetchOwnedJourney(journeyId, userId) {
   const [rows] = await pool.query(
@@ -422,16 +430,14 @@ async function uploadJourneyCover(req, res) {
 
   const journeyId = req.ownedJourney ? req.ownedJourney.id : parsePositiveIntId(req.params.id);
   const userId = req.session.userId;
-  const oldCoverPath = req.ownedJourney ? req.ownedJourney.coverImagePath : null;
-  const newCoverPath = toJourneyCoverPublicPath(req.file.filename);
+  let persistedAsset = null;
 
   try {
-    const [updateResult] = await pool.query(
-      'UPDATE journeys SET cover_image_path = ? WHERE id = ? AND user_id = ?',
-      [newCoverPath, journeyId, userId]
+    const [ownedRows] = await dbPool.query(
+      'SELECT id, cover_image_path FROM journeys WHERE id = ? AND user_id = ? LIMIT 1',
+      [journeyId, userId]
     );
-
-    if (updateResult.affectedRows === 0) {
+    if (!ownedRows[0]) {
       await safeUnlinkUploadedFiles([req.file]);
       return res.status(404).json({
         status: 'error',
@@ -439,8 +445,28 @@ async function uploadJourneyCover(req, res) {
       });
     }
 
+    const oldCoverPath = ownedRows[0].cover_image_path;
+    persistedAsset = await mediaStorage.persistUploadedFile(req.file, {
+      category: 'journeys',
+    });
+    const newCoverPath = persistedAsset.publicPath;
+
+    const [updateResult] = await dbPool.query(
+      'UPDATE journeys SET cover_image_path = ? WHERE id = ? AND user_id = ?',
+      [newCoverPath, journeyId, userId]
+    );
+
+    if (updateResult.affectedRows === 0) {
+      await safeUnlinkUploadedFiles([req.file]);
+      await mediaStorage.rollbackUploadedAssets([persistedAsset], 'journey_cover_missing_rollback');
+      return res.status(404).json({
+        status: 'error',
+        message: 'Journey not found.',
+      });
+    }
+
     if (oldCoverPath && oldCoverPath !== newCoverPath) {
-      await cleanupUnreferencedFiles([oldCoverPath]);
+      await activeCleanupFiles([oldCoverPath]);
     }
 
     const updatedJourney = await fetchOwnedJourney(journeyId, userId);
@@ -452,8 +478,12 @@ async function uploadJourneyCover(req, res) {
     });
   } catch (error) {
     await safeUnlinkUploadedFiles([req.file]);
+    if (persistedAsset) {
+      await mediaStorage.rollbackUploadedAssets([persistedAsset], 'journey_cover_db_rollback');
+    }
     console.error('Upload journey cover error:', error.code || error.message);
-    return res.status(500).json({
+    const statusCode = error && error.status === 503 ? 503 : 500;
+    return res.status(statusCode).json({
       status: 'error',
       message: 'Unable to save cover photograph right now.',
     });
@@ -524,7 +554,7 @@ async function deleteJourney(req, res) {
     }
 
     await connection.commit();
-    await cleanupUnreferencedFiles(filesToCheck);
+    await activeCleanupFiles(filesToCheck);
 
     return res.json({
       status: 'ok',
@@ -549,13 +579,21 @@ async function deleteJourney(req, res) {
   }
 }
 
+  return {
+    listJourneys,
+    createJourney,
+    getJourneyById,
+    updateJourney,
+    updateJourneyFavourite,
+    ensureOwnedJourneyForUpload,
+    uploadJourneyCover,
+    deleteJourney,
+  };
+}
+
+const defaultJourneysController = createJourneysController();
+
 module.exports = {
-  listJourneys,
-  createJourney,
-  getJourneyById,
-  updateJourney,
-  updateJourneyFavourite,
-  ensureOwnedJourneyForUpload,
-  uploadJourneyCover,
-  deleteJourney,
+  createJourneysController,
+  ...defaultJourneysController,
 };

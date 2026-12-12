@@ -1,6 +1,10 @@
 const crypto = require('node:crypto');
 const bcrypt = require('bcrypt');
 const { pool } = require('../config/db');
+const {
+  SESSION_COOKIE_NAME,
+  getSessionClearCookieOptions,
+} = require('../config/session');
 const defaultEmailService = require('../services/emailService');
 const defaultGoogleAuthService = require('../services/googleAuthService');
 const {
@@ -14,13 +18,6 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const VERIFICATION_TOKEN_BYTES = 32;
 const VERIFICATION_TOKEN_REGEX = /^[a-f0-9]{64}$/i;
 const RESEND_COOLDOWN_SECONDS = 60;
-const SESSION_COOKIE_NAME = 'postcards.sid';
-const SESSION_COOKIE_CLEAR_OPTIONS = {
-  path: '/',
-  httpOnly: true,
-  sameSite: 'lax',
-  secure: false,
-};
 
 let cachedDummyHashPromise = null;
 
@@ -108,6 +105,7 @@ function createAuthController({
   emailService = defaultEmailService,
   googleAuthService = defaultGoogleAuthService,
   dbPool = pool,
+  env = process.env,
 } = {}) {
   /**
    * POST /api/auth/register
@@ -524,7 +522,7 @@ function createAuthController({
   async function logout(req, res) {
     try {
       await destroySession(req);
-      res.clearCookie(SESSION_COOKIE_NAME, SESSION_COOKIE_CLEAR_OPTIONS);
+      res.clearCookie(SESSION_COOKIE_NAME, getSessionClearCookieOptions(env));
       return res.json({
         status: 'ok',
         message: 'Signed out successfully.',
@@ -551,7 +549,7 @@ function createAuthController({
 
       if (!userRows[0] || !userRows[0].email_verified) {
         await destroySession(req);
-        res.clearCookie(SESSION_COOKIE_NAME, SESSION_COOKIE_CLEAR_OPTIONS);
+        res.clearCookie(SESSION_COOKIE_NAME, getSessionClearCookieOptions(env));
         return res.status(401).json({
           status: 'error',
           message: 'Session is no longer valid. Please sign in again.',

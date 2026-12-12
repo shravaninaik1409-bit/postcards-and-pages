@@ -1,9 +1,8 @@
 const { pool } = require('../config/db');
+const defaultMediaStorageService = require('../services/mediaStorageService');
 const {
   MAX_MEMORY_PHOTOS,
   safeUnlinkUploadedFiles,
-  safeUnlinkPublicUpload,
-  toMemoryPublicPath,
 } = require('../middleware/uploadMiddleware');
 const {
   parsePositiveIntId,
@@ -93,6 +92,13 @@ function formatMemorySummary(row, tagRows = []) {
 }
 
 /**
+ * Creates memory handlers with optional storage/pool overrides for testing.
+ */
+function createMemoriesController({
+  mediaStorage = defaultMediaStorageService,
+  dbPool = pool,
+} = {}) {
+/**
  * Unlinks uploaded media files only when zero DB rows in journeys or memory_photos still reference them.
  */
 async function cleanupUnreferencedFiles(publicPaths) {
@@ -103,20 +109,24 @@ async function cleanupUnreferencedFiles(publicPaths) {
 
   for (const filePath of uniquePaths) {
     try {
-      const [[journeyRefs]] = await pool.query(
+      const [[journeyRefs]] = await dbPool.query(
         'SELECT COUNT(*) AS cnt FROM journeys WHERE cover_image_path = ?',
         [filePath]
       );
-      const [[photoRefs]] = await pool.query(
+      const [[photoRefs]] = await dbPool.query(
         'SELECT COUNT(*) AS cnt FROM memory_photos WHERE file_path = ?',
         [filePath]
       );
       const totalRefs = Number(journeyRefs.cnt || 0) + Number(photoRefs.cnt || 0);
       if (totalRefs === 0) {
-        await safeUnlinkPublicUpload(filePath);
+        await mediaStorage.deleteByPublicPath(filePath, { context: 'unreferenced_cleanup' });
       }
-    } catch (_err) {
-      // Never fail HTTP response over post-commit file cleanup
+    } catch (err) {
+      // Never fail HTTP response over post-commit file cleanup; log safe diagnostic
+      console.error(
+        'Post-commit media cleanup check error:',
+        (err && (err.code || err.message)) || 'CLEANUP_CHECK_FAILED'
+      );
     }
   }
 }
@@ -791,9 +801,10 @@ async function uploadMemoryPhotosHandler(req, res) {
   const memoryId = req.ownedMemory ? req.ownedMemory.id : parsePositiveIntId(req.params.id);
   const userId = req.session.userId;
   let connection;
+  let persistedAssets = [];
 
   try {
-    connection = await pool.getConnection();
+    connection = await dbPool.getConnection();
     await connection.beginTransaction();
 
     const [memoryCheck] = await connection.query(
@@ -827,6 +838,10 @@ async function uploadMemoryPhotosHandler(req, res) {
       });
     }
 
+    persistedAssets = await mediaStorage.persistUploadedFiles(uploadedFiles, {
+      category: 'memories',
+    });
+
     const startOrder =
       existingPhotos.length === 0
         ? 0
@@ -835,7 +850,7 @@ async function uploadMemoryPhotosHandler(req, res) {
     const insertedIds = [];
     for (let i = 0; i < uploadedFiles.length; i += 1) {
       const file = uploadedFiles[i];
-      const publicPath = toMemoryPublicPath(file.filename);
+      const publicPath = persistedAssets[i] ? persistedAssets[i].publicPath : null;
       const originalName =
         typeof file.originalname === 'string' && file.originalname.trim()
           ? file.originalname.trim().slice(0, 255)
@@ -855,7 +870,7 @@ async function uploadMemoryPhotosHandler(req, res) {
 
     await connection.commit();
 
-    const [allPhotoRows] = await pool.query(
+    const [allPhotoRows] = await dbPool.query(
       `SELECT id, memory_id, file_path, original_name, mime_type, file_size, display_order, created_at
        FROM memory_photos
        WHERE memory_id = ? AND user_id = ?
@@ -882,8 +897,12 @@ async function uploadMemoryPhotosHandler(req, res) {
       }
     }
     await safeUnlinkUploadedFiles(uploadedFiles);
+    if (Array.isArray(persistedAssets) && persistedAssets.length > 0) {
+      await mediaStorage.rollbackUploadedAssets(persistedAssets, 'memory_photos_db_rollback');
+    }
     console.error('Upload memory photos error:', error.code || error.message);
-    return res.status(500).json({
+    const statusCode = error && error.status === 503 ? 503 : 500;
+    return res.status(statusCode).json({
       status: 'error',
       message: 'Unable to save memory photographs right now.',
     });
@@ -1175,19 +1194,27 @@ async function updateMemoryFavourite(req, res) {
   }
 }
 
+  return {
+    cleanupUnreferencedFiles,
+    fetchMemoriesForJourney,
+    listJourneyMemories,
+    createMemory,
+    listAllMemories,
+    getMemoryById,
+    updateMemory,
+    deleteMemory,
+    ensureOwnedMemoryForUpload,
+    uploadMemoryPhotosHandler,
+    deleteMemoryPhoto,
+    updateMemoryTags,
+    listFavourites,
+    updateMemoryFavourite,
+  };
+}
+
+const defaultMemoriesController = createMemoriesController();
+
 module.exports = {
-  cleanupUnreferencedFiles,
-  fetchMemoriesForJourney,
-  listJourneyMemories,
-  createMemory,
-  listAllMemories,
-  getMemoryById,
-  updateMemory,
-  deleteMemory,
-  ensureOwnedMemoryForUpload,
-  uploadMemoryPhotosHandler,
-  deleteMemoryPhoto,
-  updateMemoryTags,
-  listFavourites,
-  updateMemoryFavourite,
+  createMemoriesController,
+  ...defaultMemoriesController,
 };
