@@ -19,3 +19,9 @@ backend/uploads/*
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Private database backup
+postcards_pages_pre_auth_migration.sql
+
+# Local database backups
+postcards_pages_backups/

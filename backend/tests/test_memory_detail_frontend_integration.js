@@ -554,6 +554,16 @@ async function registerUser(email, name) {
   });
   const data = await res.json();
   assert.equal(res.status, 201, `Register failed: ${JSON.stringify(data)}`);
+  await pool.execute(
+    'UPDATE users SET email_verified = 1, email_verified_at = UTC_TIMESTAMP(), verification_token_hash = NULL, verification_token_expires_at = NULL WHERE id = ?',
+    [data.user.id]
+  );
+  const loginRes = await f(`${BASE_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:5500' },
+    body: JSON.stringify({ email, password: 'Password123!' }),
+  });
+  assert.equal(loginRes.status, 200, 'Login failed after test verification');
   return { jar, userId: data.user.id, fetchWithAuth: f };
 }
 
@@ -588,7 +598,11 @@ async function main() {
 
   const serverProc = spawn('node', ['server.js'], {
     cwd: backendRoot,
-    env: Object.assign({}, process.env, { PORT: String(TEST_PORT) }),
+    env: Object.assign({}, process.env, {
+      PORT: String(TEST_PORT),
+      NODE_ENV: 'test',
+      EMAIL_TEST_TRANSPORT: 'json',
+    }),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 

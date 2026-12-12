@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Verify your email address for Postcards & Pages to activate sign-in to your personal travel journal."
+  >
+  <title>Verify Email — Postcards &amp; Pages</title>
+
+  <!-- Global Design System -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <!-- Auth Split-Screen & Verification Styles -->
+  <link rel="stylesheet" href="../css/login.css">
+
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/api.js" defer></script>
+  <script src="../js/verify-email.js" defer></script>
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main-content">Skip to email verification status</a>
+
+  <main id="main-content" class="auth-shell">
+    <!-- Left Column: Brand & Email Verification Status -->
+    <section class="auth-form-pane" aria-labelledby="verify-status-heading">
+      <a class="auth-brand" href="index.html" aria-label="Postcards & Pages home">
+        <span class="auth-brand-dot" aria-hidden="true"></span>
+        <span class="auth-brand-name">Postcards &amp; Pages</span>
+      </a>
+
+      <div class="auth-form-wrap">
+        <!-- Loading State -->
+        <div
+          id="verify-loading-state"
+          class="paper-surface paper-grain auth-verification-card"
+          aria-live="polite"
+        >
+          <span class="section-eyebrow">Opening Journal</span>
+          <h1 id="verify-status-heading" class="auth-verification-title">Verifying Your Email...</h1>
+          <p class="auth-subtitle">
+            Confirming your verification link with the server. Please wait a moment.
+          </p>
+        </div>
+
+        <!-- Success State -->
+        <div
+          id="verify-success-state"
+          class="paper-surface paper-grain auth-verification-card is-hidden"
+          aria-live="polite"
+        >
+          <span class="section-eyebrow">Verification Complete</span>
+          <h1 class="auth-verification-title">Email Address Verified</h1>
+          <p id="verify-success-message" class="auth-subtitle">
+            Your email address has been verified. You can now sign in to your travel journal.
+          </p>
+          <div class="auth-verification-actions">
+            <a href="login.html?verified=1" class="btn btn-primary btn-sm">Sign In</a>
+            <a href="index.html" class="btn btn-secondary btn-sm">Back to Home</a>
+          </div>
+        </div>
+
+        <!-- Error / Expired / Invalid / Missing State -->
+        <div
+          id="verify-error-state"
+          class="paper-surface paper-grain auth-verification-card is-warning is-hidden"
+          role="alert"
+        >
+          <span id="verify-error-eyebrow" class="section-eyebrow">Verification Issue</span>
+          <h1 id="verify-error-title" class="auth-verification-title">Unable to Verify Email</h1>
+          <p id="verify-error-message" class="auth-subtitle">
+            This verification link is invalid, expired, or has already been used.
+          </p>
+
+          <div class="auth-verification-actions">
+            <button type="button" id="verify-retry-btn" class="btn btn-primary btn-sm is-hidden">
+              Try Again
+            </button>
+            <a href="login.html" class="btn btn-secondary btn-sm">Go to Sign In</a>
+          </div>
+
+          <!-- Resend Verification Form -->
+          <div class="auth-verify-resend-wrap">
+            <p class="auth-resend-text">
+              Need a new verification link? Enter the email address you registered with below.
+            </p>
+            <div id="verify-resend-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+            <form id="verify-resend-form" class="auth-form" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="verify-resend-email">Email</label>
+                <div class="auth-input-wrap">
+                  <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <polyline points="3 7 12 13 21 7"></polyline>
+                  </svg>
+                  <input
+                    type="email"
+                    id="verify-resend-email"
+                    name="email"
+                    class="form-control form-control--with-icon"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                    aria-describedby="verify-resend-email-error"
+                  >
+                </div>
+                <span id="verify-resend-email-error" class="form-error is-hidden"></span>
+              </div>
+
+              <button type="submit" id="verify-resend-btn" class="btn btn-primary btn-sm">
+                Resend Verification Email
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <hr class="auth-divider">
+
+        <p class="auth-switch-text">
+          Ready to open your journal? <a href="login.html">Sign in</a> or <a href="register.html">create an account</a>
+        </p>
+      </div>
+
+      <p class="auth-footer-note">
+        <a href="index.html">&larr; Return to Postcards &amp; Pages</a>
+      </p>
+    </section>
+
+    <!-- Right Column: Editorial Journal Visual -->
+    <aside class="auth-visual-pane" aria-label="Travel journal desk scenery">
+      <img
+        src="../assets/images/philosophy-journal.jpg"
+        alt="Open linen-bound travel journal with fountain pen and pressed leaf on an oak desk"
+        class="auth-visual-img"
+      >
+      <span class="auth-visual-caption">“Confirm your page, then step inside.”</span>
+    </aside>
+  </main>
+</body>
+</html>

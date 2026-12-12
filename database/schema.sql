@@ -13,13 +13,21 @@ CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   full_name VARCHAR(120) NOT NULL,
   email VARCHAR(255) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
+  password_hash VARCHAR(255) NULL DEFAULT NULL,
+  google_sub VARCHAR(255) NULL DEFAULT NULL,
+  email_verified TINYINT(1) NOT NULL DEFAULT 0,
+  email_verified_at DATETIME NULL DEFAULT NULL,
+  verification_token_hash CHAR(64) NULL DEFAULT NULL,
+  verification_token_expires_at DATETIME NULL DEFAULT NULL,
+  verification_sent_at DATETIME NULL DEFAULT NULL,
   bio TEXT NULL,
   avatar_path VARCHAR(255) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_users_email (email)
+  UNIQUE KEY uq_users_email (email),
+  UNIQUE KEY uq_users_google_sub (google_sub),
+  KEY idx_users_verification_token_hash (verification_token_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------

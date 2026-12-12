@@ -1,9 +1,61 @@
 /* ==========================================================================
-   Postcards & Pages — Register Page Interactions (Frontend Demo Only)
+   Postcards & Pages — Register Page & Email Verification Confirmation
    ========================================================================== */
 
 (function () {
   'use strict';
+
+  const GOOGLE_ERROR_MESSAGES = Object.freeze({
+    google_cancelled:
+      'Google sign-in was cancelled. You can try again or create an account with your email.',
+    google_invalid_state:
+      'Your Google sign-in session could not be verified. Please try again.',
+    google_expired:
+      'Your Google sign-in session expired before completion. Please try again.',
+    google_email_unverified:
+      'Your Google account email address is not verified. Please verify it with Google before continuing.',
+    google_existing_unverified:
+      'An account with this email already exists and has not been verified yet. Please verify your email address before signing in.',
+    google_account_conflict:
+      'This email address is already linked to a different Google account. Please sign in using your original method.',
+    google_auth_failed:
+      'Unable to complete Google sign-in right now. Please try again.',
+    google_not_configured:
+      'Google sign-in is currently unavailable. Please register with your email and password.',
+  });
+
+  function getGoogleAuthUrl() {
+    const apiBase =
+      window.PostcardsAPI && window.PostcardsAPI.API_BASE_URL
+        ? String(window.PostcardsAPI.API_BASE_URL).replace(/\/+$/, '')
+        : 'http://localhost:5000/api';
+    return `${apiBase}/auth/google`;
+  }
+
+  function consumeGoogleErrorFromQuery() {
+    try {
+      const search = window.location && window.location.search ? window.location.search : '';
+      if (!search) return '';
+
+      const params = new URLSearchParams(search);
+      if (!params.has('googleError')) return '';
+
+      const rawCode = String(params.get('googleError') || '').trim();
+      const message = Object.prototype.hasOwnProperty.call(GOOGLE_ERROR_MESSAGES, rawCode)
+        ? GOOGLE_ERROR_MESSAGES[rawCode]
+        : GOOGLE_ERROR_MESSAGES.google_auth_failed;
+
+      if (window.history && typeof window.history.replaceState === 'function') {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('googleError');
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+
+      return message;
+    } catch (_err) {
+      return '';
+    }
+  }
 
   function isValidEmail(value) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -71,7 +123,16 @@
     const confirmInput = document.getElementById('register-confirm-password');
     const termsInput = document.getElementById('register-terms');
     const submitBtn = document.getElementById('register-submit-btn');
+    const googleBtn = document.getElementById('register-google-btn');
     const statusBanner = document.getElementById('register-status-banner');
+    const formContainer = document.getElementById('register-form-container');
+    const verificationPanel = document.getElementById('register-verification-panel');
+    const verificationEyebrow = document.getElementById('register-verification-eyebrow');
+    const verificationTitle = document.getElementById('register-verification-title');
+    const verificationMessage = document.getElementById('register-verification-message');
+    const verificationEmailEl = document.getElementById('register-verification-email');
+    const resendBanner = document.getElementById('register-resend-banner');
+    const resendBtn = document.getElementById('register-resend-btn');
 
     const strengthLabel = document.getElementById('strength-label');
     const strengthBars = Array.from(document.querySelectorAll('[data-strength-bar]'));
@@ -273,7 +334,70 @@
     }
 
     let isSubmitting = false;
+    let isResending = false;
+    let isNavigatingToGoogle = false;
     let hasUserInteracted = false;
+    let hasInitialNotice = false;
+    let registeredEmail = '';
+
+    function resetGoogleButtonState() {
+      isNavigatingToGoogle = false;
+      if (googleBtn) {
+        googleBtn.classList.remove('is-loading');
+        googleBtn.disabled = false;
+        googleBtn.removeAttribute('aria-busy');
+      }
+    }
+
+    function showVerificationConfirmation(emailAddress, apiResponse) {
+      registeredEmail = String(emailAddress || '').trim();
+      const emailDelivered = !(apiResponse && apiResponse.emailDelivered === false);
+
+      if (formContainer) formContainer.classList.add('is-hidden');
+      if (verificationPanel) {
+        verificationPanel.classList.remove('is-hidden');
+        verificationPanel.classList.toggle('is-warning', !emailDelivered);
+      }
+
+      if (verificationEyebrow) {
+        verificationEyebrow.textContent = emailDelivered ? 'Verify Your Email' : 'Delivery Delayed';
+      }
+      if (verificationTitle) {
+        verificationTitle.textContent = emailDelivered
+          ? 'Check Your Inbox'
+          : 'Account Created — Verify Your Email';
+      }
+      if (verificationMessage && verificationEmailEl) {
+        verificationMessage.textContent = '';
+        if (emailDelivered) {
+          verificationMessage.append(
+            'We sent a verification link to ',
+            verificationEmailEl,
+            '. Please verify your email address before signing in.'
+          );
+        } else {
+          verificationMessage.append(
+            'Your account for ',
+            verificationEmailEl,
+            ' was created, but we could not send the verification email right now. Please verify your email before signing in.'
+          );
+        }
+      }
+      if (verificationEmailEl) {
+        verificationEmailEl.textContent = registeredEmail;
+      }
+
+      if (!emailDelivered) {
+        showStatusBanner(
+          resendBanner,
+          'error',
+          (apiResponse && apiResponse.message) ||
+            'Verification email could not be delivered right now. Use Resend Verification Email below to try again.'
+        );
+      } else {
+        clearStatusBanner(resendBanner);
+      }
+    }
 
     const markInteracted = () => {
       hasUserInteracted = true;
@@ -284,9 +408,30 @@
     if (confirmInput) confirmInput.addEventListener('input', markInteracted);
     if (termsInput) termsInput.addEventListener('change', markInteracted);
 
+    const googleErrorMessage = consumeGoogleErrorFromQuery();
+    if (googleErrorMessage) {
+      hasInitialNotice = true;
+      showStatusBanner(statusBanner, 'error', googleErrorMessage);
+    }
+
+    if (googleBtn) {
+      googleBtn.addEventListener('click', () => {
+        if (isNavigatingToGoogle || isSubmitting) return;
+        isNavigatingToGoogle = true;
+        hasUserInteracted = true;
+        clearStatusBanner(statusBanner);
+        googleBtn.classList.add('is-loading');
+        googleBtn.disabled = true;
+        googleBtn.setAttribute('aria-busy', 'true');
+        window.location.assign(getGoogleAuthUrl());
+      });
+    }
+
+    window.addEventListener('pageshow', resetGoogleButtonState);
+
     if (window.PostcardsAPI && typeof window.PostcardsAPI.redirectIfAuthenticated === 'function') {
       window.PostcardsAPI.redirectIfAuthenticated('dashboard.html', (error) => {
-        if (hasUserInteracted || isSubmitting) return;
+        if (hasUserInteracted || isSubmitting || hasInitialNotice) return;
         const message =
           (error && error.message) ||
           'Unable to reach the authentication server. Please verify the backend is running on http://localhost:5000.';
@@ -297,7 +442,7 @@
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       hasUserInteracted = true;
-      if (isSubmitting) return;
+      if (isSubmitting || isNavigatingToGoogle) return;
 
       clearStatusBanner(statusBanner);
 
@@ -330,10 +475,16 @@
       };
 
       try {
-        await window.PostcardsAPI.post('/auth/register', payload);
+        const res = await window.PostcardsAPI.post('/auth/register', payload);
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.classList.remove('is-loading');
+          submitBtn.disabled = false;
+        }
         resetPasswordVisibility();
-        showStatusBanner(statusBanner, 'success', 'Account created! Redirecting to your journal...');
-        window.location.href = 'dashboard.html';
+        const confirmedEmail =
+          (res && res.user && res.user.email) ? res.user.email : payload.email;
+        showVerificationConfirmation(confirmedEmail, res);
       } catch (error) {
         isSubmitting = false;
         if (submitBtn) {
@@ -353,6 +504,49 @@
         showStatusBanner(statusBanner, 'error', errorMessage);
       }
     });
+
+    if (resendBtn) {
+      resendBtn.addEventListener('click', async () => {
+        if (isResending || !registeredEmail) return;
+        clearStatusBanner(resendBanner);
+
+        if (!window.PostcardsAPI || typeof window.PostcardsAPI.post !== 'function') {
+          showStatusBanner(
+            resendBanner,
+            'error',
+            'API client could not be loaded. Please refresh the page and try again.'
+          );
+          return;
+        }
+
+        isResending = true;
+        resendBtn.classList.add('is-loading');
+        resendBtn.disabled = true;
+
+        try {
+          const res = await window.PostcardsAPI.post('/auth/resend-verification', {
+            email: registeredEmail,
+          });
+          showStatusBanner(
+            resendBanner,
+            'success',
+            (res && res.message) ||
+              'If an unverified account exists for that email address, a verification email has been sent.'
+          );
+        } catch (error) {
+          showStatusBanner(
+            resendBanner,
+            'error',
+            (error && error.message) ||
+              'Unable to resend verification email right now. Please try again shortly.'
+          );
+        } finally {
+          isResending = false;
+          resendBtn.classList.remove('is-loading');
+          resendBtn.disabled = false;
+        }
+      });
+    }
 
     updatePasswordStrengthUI();
   }

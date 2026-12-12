@@ -90,7 +90,11 @@ async function main() {
   await cleanupTestData();
 
   const serverProc = spawn(process.execPath, [path.join(backendRoot, 'server.js')], {
-    env: Object.assign({}, process.env, { PORT: String(TEST_PORT) }),
+    env: Object.assign({}, process.env, {
+      PORT: String(TEST_PORT),
+      NODE_ENV: 'test',
+      EMAIL_TEST_TRANSPORT: 'json',
+    }),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
@@ -143,6 +147,15 @@ async function main() {
     });
     assert.equal(regA.status, 201);
     const userAId = regA.data.user.id;
+    await pool.execute(
+      'UPDATE users SET email_verified = 1, email_verified_at = UTC_TIMESTAMP(), verification_token_hash = NULL, verification_token_expires_at = NULL WHERE id = ?',
+      [userAId]
+    );
+    const loginA = await clientA.post('/api/auth/login', {
+      email: USER_A_EMAIL,
+      password: 'Password123',
+    });
+    assert.equal(loginA.status, 200);
 
     const regB = await clientB.post('/api/auth/register', {
       fullName: 'Journey Tester B',
@@ -153,6 +166,15 @@ async function main() {
     });
     assert.equal(regB.status, 201);
     const userBId = regB.data.user.id;
+    await pool.execute(
+      'UPDATE users SET email_verified = 1, email_verified_at = UTC_TIMESTAMP(), verification_token_hash = NULL, verification_token_expires_at = NULL WHERE id = ?',
+      [userBId]
+    );
+    const loginB = await clientB.post('/api/auth/login', {
+      email: USER_B_EMAIL,
+      password: 'Password123',
+    });
+    assert.equal(loginB.status, 200);
 
     // Empty account receives 200 with []
     const emptyB = await clientB.get('/api/journeys');
