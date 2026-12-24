@@ -11,7 +11,9 @@ require(path.join(backendRoot, 'node_modules/dotenv')).config({
 });
 
 const { pool } = require(path.join(backendRoot, 'config/db'));
-const { createEmailService } = require(path.join(backendRoot, 'services/emailService'));
+const { createEmailService, EmailServiceError } = require(
+  path.join(backendRoot, 'services/emailService')
+);
 const { createAuthController, hashVerificationToken } = require(
   path.join(backendRoot, 'controllers/authController')
 );
@@ -120,31 +122,34 @@ async function main() {
 
   const mockEmailService = createEmailService({
     env: {
-      SMTP_HOST: 'smtp.gmail.com',
-      SMTP_PORT: '465',
-      SMTP_SECURE: 'true',
-      SMTP_USER: 'mock-sender@gmail.com',
-      SMTP_APP_PASSWORD: 'mock-app-password-never-logged',
-      EMAIL_FROM: 'Postcards & Pages <mock-sender@gmail.com>',
+      RESEND_API_KEY: 're_mock_api_key_never_logged',
+      EMAIL_FROM: 'Postcards & Pages <noreply@postcards.example.com>',
       FRONTEND_BASE_URL: 'http://localhost:5500',
       EMAIL_VERIFICATION_TTL_MINUTES: '1440',
     },
     logger: { error: (m) => capturedLogs.push(String(m)) },
-    nodemailerLib: {
-      createTransport() {
-        return {
-          async sendMail(mail) {
-            if (failNextDelivery) {
-              failNextDelivery = false;
-              const err = new Error('Simulated SMTP outage');
-              err.code = 'ECONNECTION';
-              throw err;
-            }
-            sentEmails.push(mail);
-            return { messageId: `<mock-${sentEmails.length}@test>`, accepted: [mail.to] };
-          },
-          close() {},
-        };
+    resendClient: {
+      emails: {
+        async send(mail) {
+          if (failNextDelivery) {
+            failNextDelivery = false;
+            return {
+              data: null,
+              error: {
+                name: 'rate_limit_exceeded',
+                statusCode: 429,
+                message: 'Mock Resend rate limit',
+              },
+            };
+          }
+          sentEmails.push(mail);
+          return { data: { id: `re_mock_${sentEmails.length}` }, error: null };
+        },
+      },
+      domains: {
+        async list() {
+          return { data: { data: [] }, error: null };
+        },
       },
     },
   });
@@ -450,7 +455,63 @@ async function main() {
       const verifyRecovered = await cFail.get(`/api/auth/verify-email?token=${recoveredToken}`);
       assert.equal(verifyRecovered.status, 200);
     }
-    pass('Handles SMTP failure safely during signup and allows immediate verification resend');
+    pass('Handles Resend API failure safely during signup and allows immediate verification resend');
+
+    // 12b. Resend service config validation & error mapping unit checks
+    {
+      const unconfigured = createEmailService({
+        env: { RESEND_API_KEY: '', EMAIL_FROM: '' },
+      });
+      await assert.rejects(
+        () => unconfigured.sendEmail({ to: 'user@example.com', subject: 'Hi', text: 'Body' }),
+        (err) => err instanceof EmailServiceError && err.code === 'EMAIL_CONFIG_INVALID'
+      );
+
+      const badKeyLogs = [];
+      const badKeyService = createEmailService({
+        env: {
+          RESEND_API_KEY: 're_secret_bad_key_123',
+          EMAIL_FROM: 'Postcards & Pages <noreply@postcards.example.com>',
+        },
+        logger: { error: (m) => badKeyLogs.push(String(m)) },
+        resendClient: {
+          emails: {
+            async send() {
+              return {
+                data: null,
+                error: { name: 'invalid_api_key', statusCode: 401, message: 'API key is invalid' },
+              };
+            },
+          },
+        },
+      });
+      await assert.rejects(
+        () => badKeyService.sendEmail({ to: 'user@example.com', subject: 'Hi', text: 'Body' }),
+        (err) => err instanceof EmailServiceError && err.code === 'RESEND_AUTH_FAILED'
+      );
+      assert.equal(badKeyLogs.some((l) => l.includes('re_secret_bad_key_123')), false);
+
+      const restrictedKeyService = createEmailService({
+        env: {
+          RESEND_API_KEY: 're_sending_only_key',
+          EMAIL_FROM: 'Postcards & Pages <noreply@postcards.example.com>',
+        },
+        resendClient: {
+          domains: {
+            async list() {
+              return {
+                data: null,
+                error: { name: 'restricted_api_key', statusCode: 401, message: 'Restricted to send' },
+              };
+            },
+          },
+        },
+      });
+      const verifyRestricted = await restrictedKeyService.verifyEmailTransport();
+      assert.equal(verifyRestricted.ok, true);
+      assert.equal(verifyRestricted.restrictedToSending, true);
+    }
+    pass('Validates Resend config, maps Resend API errors safely, and handles restricted sending keys');
 
     // 13. Express rate-limit enforces 429 on repeated resend requests
     {
@@ -490,9 +551,9 @@ async function main() {
     `);
     assert.deepEqual(postCounts, preCounts);
 
-    // Ensure no raw token leaked into captured error logs
+    // Ensure no raw API key or verification token leaked into captured error logs
     assert.equal(
-      capturedLogs.some((l) => l.includes('mock-app-password-never-logged') || l.includes('token=')),
+      capturedLogs.some((l) => l.includes('re_mock_api_key_never_logged') || l.includes('token=')),
       false
     );
     pass('Preserves all pre-existing verified users, password hashes, and related database records');

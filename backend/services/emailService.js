@@ -1,13 +1,11 @@
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 
-const DEFAULT_SMTP_PORT = 465;
 const DEFAULT_VERIFICATION_TTL_MINUTES = 1440;
 const DEFAULT_FRONTEND_BASE_URL = 'http://localhost:5500';
-const SMTP_TIMEOUT_MS = 15000;
 
 /**
  * Custom error class for email service configuration and delivery failures.
- * Never embeds credentials, verification tokens, or complete verification URLs.
+ * Never embeds API keys, credentials, verification tokens, or complete verification URLs.
  */
 class EmailServiceError extends Error {
   constructor(message, code = 'EMAIL_SERVICE_ERROR', statusCode = 500) {
@@ -18,22 +16,16 @@ class EmailServiceError extends Error {
   }
 }
 
-function parseBooleanSetting(rawValue, defaultValue) {
-  if (rawValue === undefined || rawValue === null || String(rawValue).trim() === '') {
-    return { valid: true, value: defaultValue };
-  }
-  const normalized = String(rawValue).trim().toLowerCase();
-  if (normalized === 'true' || normalized === '1' || normalized === 'yes') {
-    return { valid: true, value: true };
-  }
-  if (normalized === 'false' || normalized === '0' || normalized === 'no') {
-    return { valid: true, value: false };
-  }
-  return { valid: false, value: defaultValue };
-}
-
 function isReasonableEmailAddress(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+}
+
+function isValidSenderAddress(value) {
+  const clean = String(value || '').trim();
+  if (!clean) return false;
+  if (isReasonableEmailAddress(clean)) return true;
+  const angleMatch = /^[^<>]+<\s*([^<>]+)\s*>$/.exec(clean);
+  return Boolean(angleMatch && isReasonableEmailAddress(angleMatch[1]));
 }
 
 function escapeHtml(value) {
@@ -169,68 +161,46 @@ function buildVerificationEmailContent({ fullName, verificationUrl, ttlMinutes }
 }
 
 /**
- * Validates and extracts SMTP configuration from environment variables.
+ * Validates and extracts Resend API configuration from environment variables.
  * Throws EmailServiceError listing only missing/invalid variable names.
  *
  * @param {Record<string, string|undefined>} [env=process.env]
- * @returns {{ host: string, port: number, secure: boolean, user: string, pass: string, from: string }}
+ * @returns {{ apiKey: string, from: string }}
  */
-function validateSmtpConfig(env = process.env) {
+function validateEmailConfig(env = process.env) {
   const source = env || {};
   const missing = [];
   const invalid = [];
 
-  const host = String(source.SMTP_HOST || '').trim();
-  if (!host) missing.push('SMTP_HOST');
-
-  const rawPort = String(source.SMTP_PORT || '').trim();
-  let port = DEFAULT_SMTP_PORT;
-  if (!rawPort) {
-    missing.push('SMTP_PORT');
-  } else {
-    const parsedPort = Number(rawPort);
-    if (!Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) {
-      invalid.push('SMTP_PORT (must be an integer between 1 and 65535)');
-    } else {
-      port = parsedPort;
-    }
+  const apiKey = String(source.RESEND_API_KEY || '').trim();
+  if (!apiKey) {
+    missing.push('RESEND_API_KEY');
   }
-
-  const secureParsed = parseBooleanSetting(source.SMTP_SECURE, port === 465);
-  if (!secureParsed.valid) {
-    invalid.push('SMTP_SECURE (must be true or false)');
-  }
-
-  const user = String(source.SMTP_USER || '').trim();
-  if (!user) missing.push('SMTP_USER');
-
-  const pass = String(source.SMTP_APP_PASSWORD || '').trim();
-  if (!pass) missing.push('SMTP_APP_PASSWORD');
 
   const from = String(source.EMAIL_FROM || '').trim();
-  if (!from) missing.push('EMAIL_FROM');
+  if (!from) {
+    missing.push('EMAIL_FROM');
+  } else if (!isValidSenderAddress(from)) {
+    invalid.push('EMAIL_FROM (must be a valid email address or "Name <email@domain.com>")');
+  }
 
   if (missing.length > 0 || invalid.length > 0) {
     const parts = [];
     if (missing.length > 0) {
-      parts.push(`Missing required SMTP setting(s): ${missing.join(', ')}`);
+      parts.push(`Missing required email setting(s): ${missing.join(', ')}`);
     }
     if (invalid.length > 0) {
-      parts.push(`Invalid SMTP setting(s): ${invalid.join(', ')}`);
+      parts.push(`Invalid email setting(s): ${invalid.join(', ')}`);
     }
     throw new EmailServiceError(
       `Email delivery is not configured properly. ${parts.join('. ')}.`,
-      'SMTP_CONFIG_INVALID',
+      'EMAIL_CONFIG_INVALID',
       503
     );
   }
 
   return {
-    host,
-    port,
-    secure: secureParsed.value,
-    user,
-    pass,
+    apiKey,
     from,
   };
 }
@@ -251,8 +221,8 @@ function getVerificationTtlMinutes(env = process.env) {
 }
 
 /**
- * Maps raw Nodemailer/network errors to safe diagnostic messages without
- * exposing secrets, passwords, tokens, or full verification URLs.
+ * Maps raw Resend API or network errors to safe diagnostic errors without
+ * exposing API keys, tokens, or complete verification URLs.
  *
  * @param {unknown} error
  * @param {string} fallbackMessage
@@ -263,37 +233,82 @@ function toSafeDeliveryError(error, fallbackMessage) {
     return error;
   }
 
-  const code = error && typeof error.code === 'string' ? error.code.toUpperCase() : '';
-  const responseCode = error && Number.isInteger(error.responseCode) ? error.responseCode : 0;
+  const apiName = error && typeof error.name === 'string' ? error.name.toLowerCase() : '';
+  const statusCode = error && Number.isInteger(error.statusCode) ? error.statusCode : 0;
+  const netCode =
+    (error && typeof error.code === 'string' && error.code.toUpperCase()) ||
+    (error && error.cause && typeof error.cause.code === 'string' && error.cause.code.toUpperCase()) ||
+    '';
 
-  if (code === 'EAUTH' || responseCode === 535 || responseCode === 534) {
+  if (
+    apiName === 'missing_api_key' ||
+    apiName === 'invalid_api_key' ||
+    apiName === 'suspended_api_key' ||
+    statusCode === 401
+  ) {
     return new EmailServiceError(
-      'SMTP authentication failed. Verify SMTP_USER and SMTP_APP_PASSWORD in your environment.',
-      'SMTP_AUTH_FAILED',
+      'Resend authentication failed. Verify RESEND_API_KEY in your environment.',
+      'RESEND_AUTH_FAILED',
       502
     );
   }
 
-  if (code === 'ETIMEDOUT' || code === 'ESOCKET' || code === 'ECONNRESET') {
+  if (apiName === 'restricted_api_key' || apiName === 'invalid_permission' || statusCode === 403) {
     return new EmailServiceError(
-      'SMTP connection timed out. Check SMTP_HOST, SMTP_PORT, and outbound network access.',
-      'SMTP_TIMEOUT',
+      'The configured Resend API key does not have permission for this email operation.',
+      'RESEND_PERMISSION_ERROR',
+      502
+    );
+  }
+
+  if (
+    apiName === 'validation_error' ||
+    apiName === 'invalid_from_address' ||
+    apiName === 'invalid_parameter' ||
+    apiName === 'missing_required_field' ||
+    apiName === 'missing_required_parameter' ||
+    statusCode === 400 ||
+    statusCode === 422
+  ) {
+    return new EmailServiceError(
+      'The Resend API rejected the email sender or recipient parameters.',
+      'RESEND_VALIDATION_ERROR',
+      502
+    );
+  }
+
+  if (
+    apiName === 'rate_limit_exceeded' ||
+    apiName === 'daily_quota_exceeded' ||
+    apiName === 'monthly_quota_exceeded' ||
+    apiName === 'email_above_quota' ||
+    statusCode === 429
+  ) {
+    return new EmailServiceError(
+      'Resend rate limit or quota exceeded. Please wait before trying again.',
+      'RESEND_RATE_LIMITED',
+      502
+    );
+  }
+
+  if (netCode === 'ETIMEDOUT' || netCode === 'ESOCKET' || netCode === 'ECONNRESET' || apiName === 'aborterror') {
+    return new EmailServiceError(
+      'Resend API request timed out. Please check outbound network access.',
+      'RESEND_TIMEOUT',
       504
     );
   }
 
-  if (code === 'ECONNECTION' || code === 'ECONNREFUSED' || code === 'EDNS' || code === 'ENOTFOUND') {
+  if (
+    netCode === 'ECONNECTION' ||
+    netCode === 'ECONNREFUSED' ||
+    netCode === 'EDNS' ||
+    netCode === 'ENOTFOUND' ||
+    (error && typeof error.message === 'string' && error.message.toLowerCase().includes('fetch failed'))
+  ) {
     return new EmailServiceError(
-      'Unable to connect to the configured SMTP server.',
-      'SMTP_CONNECTION_FAILED',
-      502
-    );
-  }
-
-  if (code === 'EENVELOPE' || (responseCode >= 500 && responseCode < 600)) {
-    return new EmailServiceError(
-      'The SMTP server rejected the message envelope or recipient.',
-      'SMTP_REJECTED',
+      'Unable to connect to the Resend API.',
+      'RESEND_CONNECTION_FAILED',
       502
     );
   }
@@ -302,7 +317,8 @@ function toSafeDeliveryError(error, fallbackMessage) {
 }
 
 function createEmailService({
-  nodemailerLib = nodemailer,
+  resendClient = null,
+  ResendClass = Resend,
   env = process.env,
   logger = console,
 } = {}) {
@@ -310,66 +326,51 @@ function createEmailService({
     return env && env.NODE_ENV === 'test' && env.EMAIL_TEST_TRANSPORT === 'json';
   }
 
-  function createTransport(configOverride) {
-    if (isJsonTestTransportEnabled()) {
-      return nodemailerLib.createTransport({ jsonTransport: true });
+  function getClient(apiKey) {
+    if (resendClient) {
+      return resendClient;
     }
-    const config = configOverride || validateSmtpConfig(env);
-    return nodemailerLib.createTransport({
-      host: config.host,
-      port: config.port,
-      secure: config.secure,
-      auth: {
-        user: config.user,
-        pass: config.pass,
-      },
-      connectionTimeout: SMTP_TIMEOUT_MS,
-      greetingTimeout: SMTP_TIMEOUT_MS,
-      socketTimeout: SMTP_TIMEOUT_MS,
-    });
+    return new ResendClass(apiKey);
   }
 
   /**
-   * Verifies SMTP transport connectivity safely without exposing credentials.
+   * Verifies Resend API configuration and connectivity without exposing the API key.
    *
-   * @returns {Promise<{ ok: true, host: string, port: number, secure: boolean }>}
+   * @returns {Promise<{ ok: true, provider: 'resend', restrictedToSending?: boolean }>}
    */
   async function verifyEmailTransport() {
-    const config = isJsonTestTransportEnabled()
-      ? { from: String((env && env.EMAIL_FROM) || 'Postcards & Pages <test@example.com>').trim() }
-      : validateSmtpConfig(env);
-    const transport = createTransport(config);
+    if (isJsonTestTransportEnabled()) {
+      return { ok: true, provider: 'resend' };
+    }
+
+    const config = validateEmailConfig(env);
+    const client = getClient(config.apiKey);
 
     try {
-      await transport.verify();
-      return {
-        ok: true,
-        host: config.host,
-        port: config.port,
-        secure: config.secure,
-      };
+      if (client && client.domains && typeof client.domains.list === 'function') {
+        const response = await client.domains.list();
+        if (response && response.error) {
+          if (response.error.name === 'restricted_api_key') {
+            return { ok: true, provider: 'resend', restrictedToSending: true };
+          }
+          throw response.error;
+        }
+      }
+      return { ok: true, provider: 'resend' };
     } catch (error) {
       const safeError = toSafeDeliveryError(
         error,
-        'Unable to verify SMTP transport connectivity.'
+        'Unable to verify Resend API connectivity.'
       );
       if (logger && typeof logger.error === 'function') {
-        logger.error(`[emailService] Transport verification failed (${safeError.code}).`);
+        logger.error(`[emailService] Resend verification failed (${safeError.code}).`);
       }
       throw safeError;
-    } finally {
-      if (transport && typeof transport.close === 'function') {
-        try {
-          transport.close();
-        } catch (_closeErr) {
-          // Ignore close cleanup failure
-        }
-      }
     }
   }
 
   /**
-   * Sends a transactional email supporting both HTML and plain-text bodies.
+   * Sends a transactional email via Resend supporting both HTML and plain-text bodies.
    *
    * @param {{ to: string, subject: string, text?: string, html?: string, replyTo?: string }} message
    * @returns {Promise<{ ok: true, messageId: string, acceptedCount: number }>}
@@ -404,28 +405,39 @@ function createEmailService({
       );
     }
 
-    const config = isJsonTestTransportEnabled()
-      ? { from: String((env && env.EMAIL_FROM) || 'Postcards & Pages <test@example.com>').trim() }
-      : validateSmtpConfig(env);
-    const transport = createTransport(config);
+    if (isJsonTestTransportEnabled()) {
+      return {
+        ok: true,
+        messageId: `json-test-${Date.now()}`,
+        acceptedCount: 1,
+      };
+    }
 
-    const mailOptions = {
+    const config = validateEmailConfig(env);
+    const client = getClient(config.apiKey);
+
+    const payload = {
       from: config.from,
       to: recipient,
       subject: cleanSubject,
     };
-    if (cleanText) mailOptions.text = cleanText;
-    if (cleanHtml) mailOptions.html = cleanHtml;
+    if (cleanText) payload.text = cleanText;
+    if (cleanHtml) payload.html = cleanHtml;
     if (replyTo && isReasonableEmailAddress(replyTo)) {
-      mailOptions.replyTo = String(replyTo).trim();
+      payload.replyTo = String(replyTo).trim();
     }
 
     try {
-      const info = await transport.sendMail(mailOptions);
+      const response = await client.emails.send(payload);
+      if (response && response.error) {
+        throw response.error;
+      }
+      const messageId =
+        response && response.data && response.data.id ? String(response.data.id) : '';
       return {
         ok: true,
-        messageId: info && info.messageId ? String(info.messageId) : '',
-        acceptedCount: Array.isArray(info && info.accepted) ? info.accepted.length : 0,
+        messageId,
+        acceptedCount: 1,
       };
     } catch (error) {
       const safeError = toSafeDeliveryError(
@@ -436,14 +448,6 @@ function createEmailService({
         logger.error(`[emailService] Email delivery failed (${safeError.code}).`);
       }
       throw safeError;
-    } finally {
-      if (transport && typeof transport.close === 'function') {
-        try {
-          transport.close();
-        } catch (_closeErr) {
-          // Ignore close cleanup failure
-        }
-      }
     }
   }
 
@@ -459,9 +463,8 @@ function createEmailService({
   }
 
   return {
-    validateSmtpConfig: () => validateSmtpConfig(env),
+    validateEmailConfig: () => validateEmailConfig(env),
     getVerificationTtlMinutes: () => getVerificationTtlMinutes(env),
-    createTransport,
     verifyEmailTransport,
     sendEmail,
     sendVerificationEmail,
@@ -472,12 +475,11 @@ const defaultService = createEmailService();
 
 module.exports = {
   EmailServiceError,
-  validateSmtpConfig,
+  validateEmailConfig,
   getVerificationTtlMinutes,
   buildVerificationUrl,
   buildVerificationEmailContent,
   createEmailService,
-  createTransport: defaultService.createTransport,
   verifyEmailTransport: defaultService.verifyEmailTransport,
   sendEmail: defaultService.sendEmail,
   sendVerificationEmail: defaultService.sendVerificationEmail,

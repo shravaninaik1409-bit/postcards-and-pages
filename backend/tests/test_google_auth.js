@@ -199,24 +199,17 @@ async function main() {
   const sentEmails = [];
   const mockEmailService = createEmailService({
     env: {
-      SMTP_HOST: 'smtp.gmail.com',
-      SMTP_PORT: '465',
-      SMTP_SECURE: 'true',
-      SMTP_USER: 'mock@gmail.com',
-      SMTP_APP_PASSWORD: 'mock-smtp-password',
-      EMAIL_FROM: 'Postcards & Pages <mock@gmail.com>',
+      RESEND_API_KEY: 're_mock_api_key_never_logged',
+      EMAIL_FROM: 'Postcards & Pages <noreply@postcards.example.com>',
       FRONTEND_BASE_URL: 'http://localhost:5500',
       EMAIL_VERIFICATION_TTL_MINUTES: '1440',
     },
-    nodemailerLib: {
-      createTransport() {
-        return {
-          async sendMail(mail) {
-            sentEmails.push(mail);
-            return { messageId: `<mock-mail-${sentEmails.length}@test>` };
-          },
-          close() {},
-        };
+    resendClient: {
+      emails: {
+        async send(mail) {
+          sentEmails.push(mail);
+          return { data: { id: `re_mock_${sentEmails.length}` }, error: null };
+        },
       },
     },
   });
